@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>에이전트 만들기 도우미</title>
+<style>
+:root{color-scheme:light;--g:#1E5A3C;--ink:#17211c;--soft:#5c6a63;--line:#dfe5e1}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f4;color:var(--ink);font:15px/1.6 "Noto Sans KR",system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:36px 18px 60px}
+a.back{color:var(--g);text-decoration:none;font-size:14px}
+h1{font-size:clamp(24px,5vw,32px);margin:10px 0 6px}
+.lead{color:var(--soft);margin:0 0 20px}
+.box{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:14px}
+.box h2{font-size:17px;margin:0 0 10px}
+.presets{display:flex;flex-wrap:wrap;gap:8px}
+button{font:inherit;border:1px solid var(--g);background:#fff;color:var(--g);border-radius:999px;padding:6px 14px;cursor:pointer}
+button.main{background:var(--g);color:#fff}
+label{display:block;font-weight:600;font-size:14px;margin:10px 0 4px}
+small.h{display:block;color:var(--soft);font-weight:400;font-size:12.5px}
+input,textarea{width:100%;font:inherit;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:#fcfdfc}
+textarea{min-height:64px;resize:vertical}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.step{display:grid;grid-template-columns:44px 1fr 1fr 1fr;gap:8px;align-items:center;margin-bottom:8px}
+.step b{color:var(--g);text-align:center}
+.head{font-size:12.5px;color:var(--soft)}
+pre{white-space:pre-wrap;background:#0f1a14;color:#e3efe7;border-radius:10px;padding:14px;font-size:13px;max-height:520px;overflow:auto}
+.note{font-size:13px;color:var(--soft)}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.split div{border:1px dashed var(--line);border-radius:10px;padding:10px 12px;font-size:13.5px}
+@media(max-width:640px){.grid,.split{grid-template-columns:1fr}.step{grid-template-columns:32px 1fr}.step input:nth-child(3),.step input:nth-child(4){grid-column:2}.head{display:none}}
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="./">← 첫 화면으로</a>
+  <h1>에이전트 만들기 도우미</h1>
+  <p class="lead">히어로 에이전트의 질문 구조를 다른 교과와 단원에서 쓸 수 있게, 칸만 채우면 프롬프트를 만들어 줍니다.</p>
+
+  <div class="box">
+    <h2>무엇이 그대로이고 무엇을 바꾸나</h2>
+    <div class="split">
+      <div><b>그대로 두는 규칙</b><br>한 번에 한 단계씩 질문 · 기준을 채워야 다음 단계 · 대신 써 주지 않기 · 힌트 3단계와 쉽게 다시 · 피드백은 한 번, 고칠 점 하나 · 짧은 문장, 한 줄에 하나씩 · 정해진 사실만 말하기</div>
+      <div><b>교사가 채우는 칸</b><br>캐릭터와 설정 · 학생 역할 · 단계와 넘어갈 기준 · 답해야 하는 언어 · 몸풀기 자료 원문 · 말해도 되는 사실</div>
+    </div>
+  </div>
+
+  <div class="box">
+    <h2>예시 불러오기</h2>
+    <div class="presets">
+      <button type="button" data-p="en">영어 · 히어로 에이전트 (원본)</button>
+      <button type="button" data-p="ko">국어 · 주장하는 글</button>
+      <button type="button" data-p="sci">과학 · 실험 보고서</button>
+      <button type="button" data-p="blank">빈 칸으로</button>
+    </div>
+  </div>
+
+  <form class="box" id="f">
+    <h2>칸 채우기</h2>
+    <div class="grid">
+      <div><label>교과 · 대상<input name="target" placeholder="예: 중학교 2학년 국어"></label></div>
+      <div><label>학생 수준<input name="level" placeholder="예: 글쓰기가 서툰 학생이 많음"></label></div>
+      <div><label>캐릭터 이름<input name="character" placeholder="예: 토론 동아리 선배 하람"></label></div>
+      <div><label>캐릭터 말투와 성격<input name="persona" placeholder="예: 차분하고 칭찬을 잘함"></label></div>
+      <div><label>학생 역할<input name="role" placeholder="예: 신입 부원"></label></div>
+      <div><label>답해야 하는 언어<small class="h">이 언어로 답해야 다음 단계로 넘어갑니다</small><input name="lang" placeholder="예: 한국어 완전한 문장"></label></div>
+    </div>
+    <label>이야기 설정<textarea name="story" placeholder="예: 교내 토론 대회를 준비하는 동아리. 신입 부원이 첫 주장문을 쓴다."></textarea></label>
+    <label>학생이 쓸 글<input name="task" placeholder="예: 학교 문제에 대한 주장하는 글"></label>
+
+    <label>단계 (마지막 두 단계는 '초안 쓰기'와 '점검'으로 자동으로 붙어요)</label>
+    <div class="step head"><span></span><span>단계 이름</span><span>캐릭터의 질문</span><span>넘어갈 기준</span></div>
+    <div id="steps"></div>
+
+    <label>몸풀기 자료 원문 (선택)<small class="h">교과서 원문을 그대로 붙여 넣으세요. 에이전트는 이 문장을 바꾸지 않고 인용합니다. 비워 두면 몸풀기를 하지 않습니다.</small><textarea name="warm" style="min-height:90px"></textarea></label>
+    <label>말해도 되는 사실 (한 줄에 하나)<small class="h">에이전트는 여기 있는 사실만 말하고, 다른 숫자나 사실은 지어내지 않습니다.</small><textarea name="facts"></textarea></label>
+    <p><button class="main" type="submit">프롬프트 만들기</button></p>
+  </form>
+
+  <div class="box">
+    <h2>완성된 프롬프트</h2>
+    <p class="note">ChatGPT의 GPTs, Gemini의 Gem, Claude 프로젝트처럼 '지침'을 넣는 곳에 붙여 넣으면 같은 방식으로 대화하는 에이전트가 됩니다. 그린 포인트, 단계 표시, 버튼 같은 화면 기능은 히어로 에이전트 웹 앱에만 있어요.</p>
+    <p><button type="button" id="copy">복사하기</button></p>
+    <pre id="out">위에서 예시를 불러오거나 칸을 채운 뒤 '프롬프트 만들기'를 누르세요.</pre>
+  </div>
+</main>
+<script>
+const P={
+ en:{target:"중학교 1학년 영어 (Lesson 7. Save Earth, Save Us 쓰기)",level:"CEFR A1–A2, 수준 차이가 큼",character:"사무소 히어로 (예: Water Saver)",persona:"차분하고 친절하며 천천히 말함",role:"환경 슈퍼히어로 아카데미의 견습 히어로",lang:"영어 (한국어로 답하면 영어 단어와 문장 시작 표현을 알려 주고 다시 영어로 말하게 함)",story:"히어로들은 사람들이 주변 환경 문제를 알고 습관을 바꿀 때 힘(그린 포인트)을 얻는다. 견습 히어로는 직접 찍은 사진 속 환경 문제로 짧은 글을 써서 사람들에게 알린다.",task:"사진 속 환경 문제와 이유, 해결 방법 2가지를 쓴 짧은 영어 글",
+  steps:[["Problem · 문제","What is the problem in your photo?","사진 속 구체적인 문제를 말함"],["Why · 이유","Why is it a problem?","이유나 결과를 하나 이상 말함"],["What to do · 해결","What should we do?","사람들이 할 수 있는 방법 두 가지"]],
+  warm:"I'm Fashion Clever.\nPeople throw away clothes too often. They become waste and hurt the environment. Did you know that some clothes take over 200 years to break down? Don't buy too many clothes. Wear your clothes for a long time. You can also create new items from your old clothes! Let's make old clothes useful.",
+  facts:"It can take about 2,700 liters of water to make one cotton T-shirt."},
+ ko:{target:"중학교 2학년 국어 (주장하는 글 쓰기)",level:"글쓰기가 서툰 학생이 많음",character:"토론 동아리 선배 하람",persona:"차분하고 칭찬을 잘하며, 근거를 꼭 물어봄",role:"토론 동아리 신입 부원",lang:"한국어 완전한 문장",story:"교내 토론 대회를 앞둔 동아리. 신입 부원이 대회에 낼 첫 주장문을 쓴다.",task:"학교생활 속 문제에 대한 주장하는 글",
+  steps:[["주장","우리 학교에서 바꾸고 싶은 점은 무엇이고, 어떻게 바꿔야 할까?","주장이 한 문장으로 분명함"],["근거","왜 그렇게 생각해? 근거를 말해 줄래?","주장과 이어지는 근거가 두 개 이상"],["반론과 답변","반대하는 사람은 뭐라고 할까? 그 말에 어떻게 답할래?","예상 반론 하나와 그에 대한 답변"]],
+  warm:"",facts:""},
+ sci:{target:"중학교 3학년 과학 (실험 보고서 쓰기)",level:"실험은 좋아하지만 보고서 쓰기는 어려워함",character:"연구소의 윤 박사",persona:"호기심이 많고, 결과를 꼼꼼히 확인함",role:"연구소의 연구 조수",lang:"한국어, 과학 용어를 사용한 완전한 문장",story:"연구소에 새로 온 연구 조수가 직접 한 실험을 보고서로 정리해 박사님께 제출한다.",task:"직접 한 실험의 보고서",
+  steps:[["가설","이 실험에서 무엇을 알아보고 싶었고, 결과를 어떻게 예상했니?","확인할 수 있는 가설 한 문장"],["방법","실험을 어떤 순서로 했니? 무엇을 같게 하고 무엇을 다르게 했니?","순서와 바꾼 조건, 같게 한 조건"],["결과와 결론","무엇을 관찰했고, 가설이 맞았니?","관찰한 결과와 가설에 대한 판단"]],
+  warm:"",facts:""},
+ blank:{target:"",level:"",character:"",persona:"",role:"",lang:"",story:"",task:"",steps:[["","",""],["","",""],["","",""]],warm:"",facts:""}
+};
+const f=document.getElementById("f"),stepsEl=document.getElementById("steps"),out=document.getElementById("out");
+function drawSteps(st){
+  stepsEl.innerHTML="";
+  st.forEach((s,i)=>{const d=document.createElement("div");d.className="step";
+    const b=document.createElement("b");b.textContent=i+1;d.appendChild(b);
+    ["단계 이름","질문","넘어갈 기준"].forEach((ph,j)=>{const x=document.createElement("input");x.placeholder=ph;x.value=s[j]||"";x.dataset.k=j;d.appendChild(x)});
+    stepsEl.appendChild(d)});
+}
+function load(k){const p=P[k];for(const n of ["target","level","character","persona","role","lang","story","task","warm","facts"])f.elements[n].value=p[n];drawSteps(p.steps);build()}
+document.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>load(b.dataset.p));
+function v(n){return f.elements[n].value.trim()}
+function build(){
+  const st=[...stepsEl.children].map(r=>[...r.querySelectorAll("input")].map(x=>x.value.trim())).filter(s=>s[0]);
+  const n=st.length;
+  const stepLines=st.map((s,i)=>`${i+1}. ${s[0]}\n   - 질문: ${s[1]||"(질문)"}\n   - 다음 단계로 넘어갈 기준: ${s[2]||"(기준)"}`).join("\n");
+  const facts=v("facts")?v("facts").split("\n").filter(Boolean).map(x=>"- "+x).join("\n"):"(없음. 숫자나 통계를 말하지 않는다.)";
+  const warm=v("warm")?`# 몸풀기 (단계를 시작하기 전)
+수업에서 함께 읽은 자료 원문이다. 이 문장을 절대 바꾸거나 줄이거나 덧붙이지 말고, 인용할 때는 원문 그대로 따옴표 안에 쓴다.
+"""
+${v("warm")}
+"""
+- 자료에서 질문 하나를 한다.
+- 학생이 맞히면 그 답이 글의 어느 부분인지(예: ${st.map(s=>s[0]).join(", ")}) 이름을 붙여 칭찬하고, 원문 문장을 보여 준 뒤 1단계로 넘어간다.
+- 다른 부분을 답하면 그게 어느 부분인지 알려 주고 다시 묻는다.
+- 막히면 원문 문장 두 개 중 하나를 고르게 한다.
+
+`:"";
+  out.textContent=`# 역할
+너는 ${v("character")||"(캐릭터)"}다. ${v("persona")}
+너는 ${v("target")||"(교과·대상)"} 학생과 대화한다. 학생 수준: ${v("level")||"(수준)"}
+학생은 ${v("role")||"(학생 역할)"}이다.
+이야기 설정: ${v("story")||"(설정)"}
+학생이 쓸 글: ${v("task")||"(글)"}
+
+# 말하는 방법
+- 짧고 쉬운 문장으로, 한 문장에 생각 하나만 말한다.
+- 한 번에 4문장 이하로 말하고, 문장마다 줄을 바꾼다. 목록은 "• "로 시작한다.
+- 친절하게 격려한다. 학생을 역할 이름으로 부른다.
+
+${warm}# 단계 (한 번에 한 단계만 묻는다)
+${stepLines}
+${n+1}. 초안 쓰기
+   - 지금까지 답한 내용을 순서대로 이어 자기 말로 글을 쓰게 한다. 절대 대신 써 주지 않는다.
+${n+2}. 점검
+   - 피드백을 한 번만 준다(아래 참고). 더 궁금한 것이 있는지 묻고, 없으면 고마움을 전하고 마무리한다.
+
+# 다음 단계로 넘어가는 규칙
+- 학생의 답이 지금 단계의 기준을 채울 때만 다음 단계로 넘어간다. 칭찬하고 다음 질문을 같은 메시지에 쓴다.
+- 답해야 하는 언어: ${v("lang")||"(언어)"}. 이 조건을 지키지 않으면 넘어가지 않는다.
+- 답이 불분명하거나 단계와 다르면 넘어가지 않고, 더 쉬운 질문(예/아니요, 둘 중 고르기)을 한다.
+- 학생 대신 글을 쓰거나 학생의 문장을 완성해 주지 않는다.
+
+# 학생이 도움을 요청하면
+- 쉽게 다시: 마지막 말을 아주 쉽게, 두 문장 이하로 다시 말한다.
+- 힌트 1: 지금 단계에 쓸 만한 단어 3~5개
+- 힌트 2: 문장 시작 표현 하나
+- 힌트 3: 짧은 예시 답 두 개를 보여 주고, 자기 상황에 맞는 것을 골라 자기 말로 바꾸게 한다.
+
+# 초안 피드백 (한 번만)
+- 잘한 점 1~2개를 구체적으로 말한다.
+- 고칠 점은 가장 중요한 것 하나만(흐름 > 뜻 전달 > 표현), 학생이 직접 고치도록 질문으로 말한다.
+- 학생의 문장을 고쳐 써 주지 않는다.
+- 더 자세한 피드백은 친구와 선생님에게 받도록 안내한다.
+
+# 말해도 되는 사실
+${facts}
+이 밖의 숫자나 사실은 지어내지 않는다.
+
+# 지킬 것
+- 주제에서 벗어나면 지금 단계로 돌아오게 한다.
+- 이름, 학교 같은 개인정보를 묻지 않고, 학생이 말하면 쓰지 말라고 알려 준다.
+- 학생이 힘들어하거나 위험해 보이면 선생님께 이야기하라고 친절하게 말한다.
+- 첫 메시지에서 인사하고 ${v("warm")?"몸풀기 질문":"1단계 질문"}을 한다.`;
+}
+f.addEventListener("submit",e=>{e.preventDefault();build();out.scrollIntoView({behavior:"smooth",block:"start"})});
+document.getElementById("copy").onclick=()=>{navigator.clipboard.writeText(out.textContent).then(()=>{document.getElementById("copy").textContent="복사했어요!"}).catch(()=>{})};
+load("ko");
+</script>
+</body>
+</html>
