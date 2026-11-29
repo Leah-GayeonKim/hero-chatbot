@@ -53,6 +53,10 @@ button:focus-visible,textarea:focus-visible{outline:3px solid var(--ink);outline
 .chat{background:var(--panel);border:1px solid var(--line);border-radius:22px;display:flex;flex-direction:column;min-height:min(840px,calc(100svh - 40px));position:relative;overflow:hidden}
 .top{padding:14px 20px;border-bottom:1px solid var(--line)}
 .top h2{font:600 20px/1.2 Fredoka,sans-serif;margin:0 0 8px}
+.toprow{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.restart{font:inherit;font-size:12.5px;background:none;border:1px solid var(--line,#ccc);color:inherit;opacity:.8;border-radius:999px;padding:4px 10px;cursor:pointer;white-space:nowrap}
+.restart.warn{border-color:#E5482E;color:#E5482E;opacity:1}
+.retry{display:block;margin:6px auto 0;font:inherit;font-size:13px;border:1px solid var(--hero);color:var(--hero);background:none;border-radius:999px;padding:4px 12px;cursor:pointer}
 .steps{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:0;padding:0}
 .steps li{font:600 13px Fredoka,sans-serif;padding:4px 10px;border-radius:999px;border:1px solid var(--line);color:var(--soft)}
 .steps li.now{border-color:var(--hero);color:var(--hero);background:var(--heroSoft)}
@@ -108,7 +112,7 @@ textarea{flex:1;resize:vertical;min-height:52px;max-height:260px;border:1px soli
   </aside>
   <main class="chat">
     <div class="top">
-      <h2 id="office">Recycle Wizard Office</h2>
+      <div class="toprow"><h2 id="office">Recycle Wizard Office</h2><button type="button" class="restart" id="restart">처음부터 다시</button></div>
       <ol class="steps" id="steps"></ol>
     </div>
     <div class="log" id="log" aria-live="polite"></div>
@@ -349,11 +353,11 @@ function parse(text){
   catch(e){return{mood:"idle",reply:s,step_done:false,finished:false}}
 }
 function stateLine(){return warm?`[STATE] Phase: WARM-UP. Asked part: ${wPart.toUpperCase()}. Hints used: ${hint}.`:`[STATE] Phase: MISSION. Current step: ${step+1} ${STEPS[step][0].toUpperCase()}. Hints used in this step: ${hint}.`}
-async function ask(content,shown){
+async function ask(content,shown,again){
   if(busy||finished)return;
   if(!sample&&!webMode){addNote("히어로 에이전트에 연결하는 중이에요. 잠시 후 다시 보내 주세요.");return}
   busy=true;$("send").disabled=true;clearActs();
-  if(shown)addMine(shown);
+  if(shown&&!again)addMine(shown);
   history.push({role:"user",content});
   setMood("think");
   const typing=document.createElement("div");typing.className="typing";typing.textContent=hero.name+" is thinking…";$("log").appendChild(typing);$("log").scrollTop=$("log").scrollHeight;
@@ -384,12 +388,20 @@ async function ask(content,shown){
     }
   }catch(e){
     typing.remove();history.pop();setMood("idle");
-    addNote(e&&e.code==="rate_limited"?"잠시 후 다시 시도해 주세요.":e&&e.code==="not_granted"?"히어로 에이전트 사용 권한이 허용되지 않았어요.":"답을 받지 못했어요. 다시 보내 주세요.");
+    const msg=e&&e.code==="rate_limited"?"지금 사용하는 사람이 많아요. 잠시 후 '다시 보내기'를 눌러 주세요.":e&&e.code==="busy"?"AI가 잠깐 바빠요. 조금 뒤 '다시 보내기'를 눌러 주세요.":e&&e.code==="offline"?"인터넷 연결을 확인하고 '다시 보내기'를 눌러 주세요.":e&&e.code==="not_granted"?"히어로 에이전트 사용 권한이 허용되지 않았어요.":"답을 받지 못했어요. '다시 보내기'를 눌러 주세요.";
+    addNote(msg);
+    if(!(e&&e.code==="not_granted")){
+      const n=$("log").lastElementChild;const r=document.createElement("button");r.type="button";r.className="retry";r.textContent="다시 보내기";
+      r.onclick=()=>{n.remove();ask(content,shown,true)};n.appendChild(r);
+    }
   }finally{busy=false;$("send").disabled=false}
 }
 async function callApi(msgs){
-  const res=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({hero:hero.id,history})});
+  let res;
+  try{res=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({hero:hero.id,history})})}
+  catch(err){throw{code:navigator.onLine===false?"offline":"busy"}}
   if(res.status===429)throw{code:"rate_limited"};
+  if(res.status===502||res.status===503)throw{code:"busy"};
   if(!res.ok)throw{code:"error"};
   const j=await res.json();return{text:j.text||""};
 }
@@ -399,6 +411,10 @@ function action(kind){ask(stateLine()+"\n[ACTION] "+kind,null)}
 $("pick").innerHTML=HEROES.map(h=>`<button type="button" data-id="${h.id}" aria-label="${h.name}" style="border-color:${h.color}"><img alt="" src="${faceSrc(h,"idle")}"></button>`).join("");
 $("pick").addEventListener("click",e=>{const b=e.target.closest("button");if(b&&!busy)selectHero(HEROES.find(h=>h.id===b.dataset.id))});
 document.addEventListener("pointerdown",()=>audio(),{once:true});
+{const rb=$("restart");let armed=0;rb.onclick=()=>{
+  if(busy)return;
+  if(!armed){armed=1;rb.classList.add("warn");rb.textContent="한 번 더 누르면 처음부터";setTimeout(()=>{armed=0;rb.classList.remove("warn");rb.textContent="처음부터 다시"},3000);return}
+  armed=0;rb.classList.remove("warn");rb.textContent="처음부터 다시";if(hero)selectHero(hero)}}
 $("form").addEventListener("submit",e=>{e.preventDefault();audio();send($("input").value)});
 $("input").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();send($("input").value)}});
 selectHero(HEROES[0]);
