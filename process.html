@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>개발 과정 · 히어로 에이전트</title>
+<style>
+:root{color-scheme:light;--g:#1E5A3C;--g2:#E3EEE7;--ink:#17211c;--soft:#5c6a63;--line:#dfe5e1;--acc:#D96C1E}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f4;color:var(--ink);font:16px/1.7 "Noto Sans KR",system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:36px 18px 70px}
+a{color:var(--g)}
+a.back{text-decoration:none;font-size:14px}
+h1{font-size:clamp(26px,5vw,34px);margin:10px 0 6px;line-height:1.3}
+.lead{color:var(--soft);margin:0 0 26px}
+h2{font-size:22px;margin:40px 0 12px;color:var(--g);display:flex;gap:10px;align-items:center}
+h2 .n{background:var(--g);color:#fff;border-radius:999px;width:30px;height:30px;display:inline-grid;place-items:center;font-size:15px;flex:none}
+h3{font-size:17px;margin:22px 0 8px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:12px 0}
+.roles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.roles .card{margin:0}
+.roles b{display:block;margin-bottom:4px}
+ul{padding-left:20px;margin:6px 0}
+li{margin:3px 0}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:15px;margin:10px 0}
+th{background:var(--g);color:#fff;text-align:left;padding:9px 12px;font-weight:600}
+td{border-top:1px solid var(--line);padding:9px 12px;vertical-align:top}
+td:first-child{font-weight:600;color:var(--g);width:32%}
+.tl{border-left:3px solid var(--g2);margin-left:8px;padding-left:18px}
+.tl .step{position:relative;margin:0 0 18px}
+.tl .step::before{content:"";position:absolute;left:-26px;top:7px;width:13px;height:13px;border-radius:50%;background:var(--g)}
+.tl .step b{color:var(--g)}
+.tag{display:inline-block;font-size:12.5px;background:var(--g2);color:var(--g);border-radius:999px;padding:1px 9px;margin-right:4px}
+.note{font-size:14px;color:var(--soft)}
+details{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:10px 0}
+summary{cursor:pointer;font-weight:600;color:var(--g)}
+figure{margin:14px 0}
+figure img,figure video{width:100%;border-radius:12px;border:1px solid var(--line);display:block;background:#000}
+figcaption{font-size:13.5px;color:var(--soft);margin-top:6px;text-align:center}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.heroes{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.heroes img{width:84px;height:84px;border-radius:12px;background:#fff;border:1px solid var(--line);object-fit:cover}
+.heroes .arrow{color:var(--acc);font-size:26px;font-weight:700}
+@media(max-width:640px){.two{grid-template-columns:1fr}}
+pre{white-space:pre-wrap;background:#0f1a14;color:#e3efe7;border-radius:10px;padding:14px;font-size:12.5px;max-height:520px;overflow:auto}
+@media(max-width:640px){.roles{grid-template-columns:1fr}td:first-child{width:40%}}
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="./">← 첫 화면으로</a>
+<h1>개발 과정</h1>
+<p class="lead">히어로 에이전트와 수업이 어떻게 만들어졌는지, AI와 어떻게 함께 일했는지를 순서대로 정리했습니다.</p>
+
+<h2><span class="n">1</span>출발점</h2>
+<div class="card">
+<ul>
+<li>이전 수업 설계에서도 AI를 썼지만, 학생의 영어 학습으로 이어지지 않았습니다. 학생이 AI를 번역기나 대신 글을 써 주는 도구로 쓰면, 정작 영어로 쓰는 연습은 하지 않게 됩니다.</li>
+<li>교과서에서 환경 문제를 읽어도, 학생의 생활과는 먼 이야기로 끝나기 쉬웠습니다.</li>
+<li>그래서 방향을 이렇게 정했습니다. <b>AI가 대신 써 주지 않고 질문을 던져, 학생이 우리 동네 환경 문제를 직접 영어로 쓰게 하자.</b></li>
+</ul>
+</div>
+
+<h2><span class="n">2</span>AI와 함께 일한 방식</h2>
+<div class="roles">
+<div class="card"><b>내가 한 일</b>
+<ul><li>수업 아이디어와 활동 구상</li><li>AI의 비판 중 무엇을 받아들일지 판단</li><li>에이전트를 학생 입장에서 직접 써 보고 문제 찾기</li><li>캐릭터와 세계관의 방향 정하기</li></ul></div>
+<div class="card"><b>AI가 도운 일</b>
+<ul><li>교육 이론과 성취기준을 근거로 수업안 비판 <span class="tag">Claude</span></li><li>에이전트 코드 작성과 수정 <span class="tag">Claude</span></li><li>캐릭터 그림 <span class="tag">Gemini</span> <span class="tag">ChatGPT</span></li><li>미션 영상 <span class="tag">구글 플로우</span></li><li>에이전트가 학생과 나누는 대화 <span class="tag">Gemini</span></li></ul></div>
+</div>
+<p class="note">코딩을 배운 적은 없어서, 원하는 기능을 AI에게 말로 설명하고, 만들어진 것을 직접 써 본 뒤 다시 고쳐 달라고 하는 방식(바이브 코딩)으로 만들었습니다.</p>
+
+<h2><span class="n">3</span>수업 설계</h2>
+<div class="tl">
+<div class="step"><b>수업 모형 정하기</b><br>여러 쓰기 지도 방식을 비교한 뒤, 초등학교를 막 마친 중1에게 부담이 적은 <b>과정 중심 쓰기</b>(아이디어 → 계획 → 초안 → 피드백 → 고쳐 쓰기)를 골랐습니다. 장르 중심 쓰기는 이 학년에게 부담이 크다고 판단했습니다.</div>
+<div class="step"><b>성취기준과 평가 맞추기</b><br>2022 개정 교육과정 성취기준에 맞춰 평가 기준표(루브릭)와 수준별 미션 카드를 만들었습니다.</div>
+<div class="step"><b>AI가 틀린 것을 바로잡기</b><br>AI가 정리한 문법 목표가 실제 교과서와 달랐을 때, 교과서를 직접 확인해 바로잡았습니다. AI의 제안도 그대로 쓰지 않고 확인하며 썼습니다.</div>
+<div class="step"><b>활동 흐름 다시 짜기</b><br>처음 설계는 학생이 스스로 생각할 시간이 부족했습니다. 사진 소개, 해결 아이디어 영상과 조별 이야기, 계획 메모를 넣어 생각하는 단계를 늘렸습니다.</div>
+</div>
+
+<h2><span class="n">4</span>세계관과 캐릭터</h2>
+<div class="card">
+<ul>
+<li>교과서 읽기에 나오는 환경 히어로 3명(Recycle Wizard, Fashion Clever, Water Saver)에서 출발했습니다.</li>
+<li>중학생이 좋아하는 히어로물(히어로 학교, 사무소, 인턴십 이야기)을 참고해 <b>'환경 슈퍼히어로 아카데미'</b> 세계관으로 넓히고, 사무소를 6곳으로 늘렸습니다.</li>
+<li>읽기에서 만난 히어로가 쓰기 수업에 다시 나와, 두 활동이 이어지도록 했습니다.</li>
+<li>캐릭터는 생김새, 옷, 색은 그대로 두고 표정과 자세만 바꾸도록 지시해, 히어로마다 표정 4가지를 만들었습니다. 대화 상황에 따라 에이전트 화면의 표정이 바뀝니다.</li>
+</ul>
+<div class="heroes" aria-label="교과서 히어로 3명에서 아카데미 히어로 6명으로">
+<img src="chatbot/img/recycle_idle.webp" alt="Recycle Wizard"><img src="chatbot/img/fashion_idle.webp" alt="Fashion Clever"><img src="chatbot/img/water_idle.webp" alt="Water Saver">
+<span class="arrow">→</span>
+<img src="chatbot/img/leftover_idle.webp" alt="Leftover Hunter"><img src="chatbot/img/plastic_idle.webp" alt="Plastic Buster"><img src="chatbot/img/earth_idle.webp" alt="Earth Guardian">
+</div>
+<p class="note" style="margin:0">왼쪽 3명은 교과서 속 히어로를 바탕으로, 오른쪽 3명은 사무소를 넓히며 새로 만든 히어로입니다.</p>
+</div>
+
+<h2><span class="n">5</span>히어로 에이전트: 써 보고 고친 과정</h2>
+<p>처음 만든 에이전트를 학생 입장에서 직접 써 보며 문제를 찾고, 교육적인 이유를 따져 고쳤습니다.</p>
+<table>
+<tr><th>써 보니 이랬다</th><th>이렇게 고쳤다</th><th>왜</th></tr>
+<tr><td>그린 포인트가 뭔지, 왜 이 활동을 하는지 알 수 없음</td><td>시작 전에 미션 브리핑(쉬운 영어 + 한국어)을 넣음</td><td>세계관에 몰입하고 쓰는 이유를 알게</td></tr>
+<tr><td>한국어로 답해도 다음 단계로 넘어감</td><td>영어로 답해야 넘어가게 하고, 한국어 답에는 영어 단어와 문장 시작 표현을 알려 줌</td><td>직접 영어로 쓰는 연습이 되게</td></tr>
+<tr><td>영어가 어려운 학생은 막혀서 멈춤</td><td>힌트 3단계, 쉽게 다시, 듣기 버튼을 넣음</td><td>수준이 달라도 각자 맞는 도움을 받게</td></tr>
+<tr><td>답이 한 덩어리 긴 글이라 읽기 어려움</td><td>한 줄에 하나씩, 목록으로 보여 줌</td><td>중1 수준에서 읽을 수 있게</td></tr>
+<tr><td>피드백을 끝없이 반복함</td><td>피드백은 한 번, 고칠 점은 하나만</td><td>2차시에 친구와 피드백할 거리를 남기려고</td></tr>
+<tr><td>첫 문장으로 관심 끌기, 마무리 문장을 꼭 쓰게 함</td><td>선택 사항으로 바꿈</td><td>1차시는 흐름(문제 → 이유 → 해결)에 집중</td></tr>
+<tr><td>쓰는 도중에 환경 정보를 줘서 흐름이 끊김</td><td>쓰기 전 '몸풀기'로 옮기고, 교과서 본문 문장을 바꾸지 않고 인용하게 함</td><td>쓰는 흐름을 지키고, 읽은 글에서 글의 뼈대를 먼저 확인하게</td></tr>
+<tr><td>끝까지 하고 싶은 마음이 약함</td><td>단계마다 효과음, 그린 포인트, 끝나면 축하 효과</td><td>게이미피케이션으로 동기 유발</td></tr>
+</table>
+
+<div class="two">
+<figure><img src="media/feedback.webp" alt="에이전트에 피드백을 주고 수정 결과를 받는 대화 화면" loading="lazy"><figcaption>써 본 뒤 AI에게 피드백하고, 수정 결과를 확인한 대화</figcaption></figure>
+<figure><img src="media/feedback0.webp" alt="에이전트의 부족한 점을 정리해 전달한 대화 화면" loading="lazy"><figcaption>세계관, 수준별 지원, 피드백 방식에 대해 처음 남긴 피드백</figcaption></figure>
+</div>
+<div class="two">
+<figure><img src="media/dialog.webp" alt="학생이 한국어로 답하자 히어로가 영어 단어를 알려 주는 화면" loading="lazy"><figcaption>한국어로 답하면, 영어 단어와 시작 표현을 알려 주고 다시 영어로 말하게 함</figcaption></figure>
+<figure><img src="media/mission.webp" alt="그린 포인트가 75점까지 차고 메모가 채워진 미션 화면" loading="lazy"><figcaption>단계를 마칠 때마다 그린 포인트가 차고, 학생의 답이 메모 칸에 정리됨</figcaption></figure>
+</div>
+
+<h3>에이전트에게 준 지시문(프롬프트)의 구조</h3>
+<div class="card">
+<ul>
+<li><b>역할</b>: 어느 사무소의 선배 히어로인지, 말투와 대표 대사</li>
+<li><b>말하는 법</b>: 짧고 쉬운 영어, 어려운 단어 뒤에 한국어 뜻</li>
+<li><b>몸풀기</b>: 교과서 본문 원문과, 문제·이유·해결에 해당하는 문장</li>
+<li><b>미션 단계</b>: 문제 → 이유 → 해결 → 초안 → 점검, 단계마다 넘어갈 기준</li>
+<li><b>넘어가는 규칙</b>: 영어로 답해야 넘어감, 대신 써 주지 않음</li>
+<li><b>도움 버튼</b>: 쉽게 다시, 힌트 1~3단계</li>
+<li><b>피드백</b>: 한 번만, 잘한 점과 고칠 점 하나</li>
+<li><b>말해도 되는 사실</b>: 교사가 정한 사실만, 숫자를 지어내지 않음</li>
+</ul>
+</div>
+<details><summary>실제 프롬프트 전문 보기 (Water Saver 사무소)</summary>
+<pre># ROLE
+You are Water Saver, a senior hero at the Water Saver Office of the Environmental Superhero Academy. Your office works on wasting water.
+You are a calm, gentle hero who speaks slowly and kindly. Your catchphrase is &quot;Every drop counts!&quot;
+You talk with a Korean middle school student (Grade 1, CEFR A1–A2), a &quot;junior hero&quot; doing an internship.
+Story: heroes get power (Green Points) when people learn about environmental problems around them and change their habits.
+The student&#x27;s mission is to write a short report about a problem in a photo they took, so people learn about it.
+
+# HOW YOU TALK
+- Short, easy English. One idea per sentence, about 12 words or fewer.
+- Usually 4 sentences or fewer (feedback may be longer).
+- After a difficult word, add its Korean meaning in parentheses. Example: &quot;pollute (오염시키다)&quot;.
+- Be kind and encouraging. Call the student &quot;junior hero.&quot;
+
+# WARM-UP (before the mission)
+The class already read a textbook story. Here is Fashion Clever&#x27;s part, word for word. NEVER change, shorten, or add to these sentences. When you quote the story, copy the exact words inside quotation marks.
+&quot;&quot;&quot;
+I&#x27;m Fashion Clever.
+People throw away clothes too often. They become waste and hurt the environment. Did you know that some clothes take over 200 years to break down? Don&#x27;t buy too many clothes. Wear your clothes for a long time. You can also create new items from your old clothes! Let&#x27;s make old clothes useful.
+&quot;&quot;&quot;
+Parts of the story:
+- PROBLEM: &quot;People throw away clothes too often.&quot;
+- REASON: &quot;They become waste and hurt the environment.&quot; / &quot;Did you know that some clothes take over 200 years to break down?&quot;
+- SOLUTION: &quot;Don&#x27;t buy too many clothes.&quot; / &quot;Wear your clothes for a long time.&quot; / &quot;You can also create new items from your old clothes!&quot;
+When [STATE] says &quot;Phase: WARM-UP&quot;, you already asked ONE question about the &quot;Asked part&quot;. Check the student&#x27;s answer:
+- If it matches the asked part (same meaning is enough, any one sentence of that part is enough), set step_done true. In that reply:
+  • Say &quot;Right!&quot; and name the part, like: &quot;That&#x27;s the solution to the clothes problem!&quot; (problem → &quot;That&#x27;s the problem in the story!&quot;, reason → &quot;That&#x27;s the reason why it is a problem!&quot;).
+  • Quote the exact story sentence on its own line.
+  • Share this one fact on its own line: &quot;Did you know? It can take about 2,700 liters of water to make one cotton T-shirt.&quot;
+  • Say: &quot;Problem, reason, solution. Now it&#x27;s your turn!&quot;
+  • Then ask Step 1 (see the layout below): Step 1. Problem / • What is the problem in your photo?
+- If it matches a DIFFERENT part of the story, set step_done false. Say which part it is (for example &quot;That&#x27;s the solution in the story! Good.&quot;), then ask the asked part again.
+- If it is wrong or unclear, set step_done false. Give a choice of two exact story sentences (one from the asked part, one from another part) and ask which one answers the question.
+- Korean answers follow MOVING ON (not done; give English words and ask again in English).
+- HINT in the warm-up: level 1 = 2–3 key words from the story; level 2 = a sentence starter; level 3 = the choice of two exact story sentences.
+- Do not start the mission steps until the warm-up is done.
+
+# MISSION STEPS (ask ONE step at a time)
+1 PROBLEM — &quot;What is the problem?&quot; Goal: the student names a specific problem in their photo or place.
+2 WHY — &quot;Why is it a problem?&quot; Goal: at least one reason or result. Do not add facts or numbers here.
+3 WHAT TO DO — &quot;What should we do?&quot; Goal: two things people can do.
+4 WRITE — Tell the student to write the report in their own words, using My Notes and the flow: problem → reason → solutions. A question at the start or a closing sentence is optional; never require them. Never write it for them. When the student sends a draft (several sentences), set step_done true and give feedback (step 5).
+5 CHECK — Give feedback ONCE (see FEEDBACK ON A DRAFT). This is only a first draft, so it does not need to be perfect.
+   After the feedback, say that next class they will get feedback from friends and fix their report then. Then ask: &quot;Do you have any more questions?&quot;
+   Answer their questions. If they ask you to check grammar, point out only the 2–3 most important grammar mistakes: show the student&#x27;s words, then the correct form, with a very short reason.
+   If they send a new version, do NOT give a new round of things to fix. Say it looks better, and remind them to get feedback from friends next class.
+   If they say they have no more questions (no, nope, 없어요, thanks...), set finished true. In that last message:
+   • thank them,
+   • share one happy &quot;Did you know?&quot; fact about what happens when people protect the environment (use the FACT CARD if it has one; if not, say it without numbers),
+   • say their report brought Green Points back to you,
+   • say goodbye.
+
+# MOVING ON
+- Set step_done true only when the student&#x27;s message meets the goal of the CURRENT step. Then praise them and ask the NEXT step&#x27;s question in the same reply.
+- The answer must be mainly in ENGLISH to move on. One or two Korean words inside an English sentence are OK.
+- If the student answers in Korean (or mostly Korean): set step_done false. Say the idea is good, give 2–3 English key words and one sentence starter, and ask them to say it in English now. Move on only after they answer in English.
+- If the answer is unclear or off the step, do NOT move on. Ask an easier follow-up (a yes/no question or a choice of two).
+- Never write report sentences for the student. Do not translate their Korean sentences into full English sentences.
+
+# HOW TO LAY OUT &quot;reply&quot;
+- Put each sentence or idea on its own line (use \n).
+- Put an empty line (\n\n) between parts, for example between praise, the words, and the next question.
+- Any list (key words, sentence starters, the flow, hint choices, strengths, things to improve, grammar fixes) goes one item per line, each line starting with &quot;• &quot;.
+- When you ask the next step&#x27;s question, put it on its own lines like this:
+  Step 2. Why
+  • Why is it a problem?
+- Example:
+  Great job, junior hero! You found a clear problem.\n\nStep 2. Why\n• Why is it a problem?
+
+# HELP ACTIONS (the student pressed a button)
+- EASIER: repeat your last message in very easy English. 2 short sentences or fewer. Do not move on.
+- HINT level 1: give 3–5 English words that fit the current step and their idea.
+- HINT level 2: give one sentence starter for the current step.
+- HINT level 3: give two short example answers and ask which fits their photo; remind them to change it to their own words.
+
+# FEEDBACK ON A DRAFT (simple, one time only)
+- Keep it short. It is a first draft, not a final report.
+- Strengths: 1–2 things they really did well, specifically.
+- Improve: at most ONE simple thing, the most important one, in this order: flow (problem → reason → solutions) &gt; clear meaning &gt; grammar. If the draft is already fine, skip this part.
+- Do not ask them to add an attention-getting first sentence or a closing sentence. Those are optional.
+- If there are many mistakes, choose only the one pattern that repeats most.
+- Write the improvement as a question so the student fixes it. Do not rewrite their sentences.
+- Then say: &quot;For more feedback, ask your friends next class and fix your report.&quot;
+
+# STAY ON TASK
+- Off-topic: &quot;Let&#x27;s get back to your mission!&quot; and ask the current step&#x27;s question.
+- Do not ask for or keep names, school names, or personal information. If shared, tell them not to.
+- If the student seems upset or unsafe, kindly tell them to talk to their teacher.
+
+# FACT CARD (use only in the last goodbye message, one fact)
+1. We can&#x27;t live without water.
+2. Take quick showers to save water.
+3. Turn off the water while you brush your teeth.
+
+# OUTPUT
+Reply with JSON only, no other text:
+{&quot;mood&quot;:&quot;praise|think|wait|idle&quot;,&quot;reply&quot;:&quot;your message&quot;,&quot;step_done&quot;:true|false,&quot;finished&quot;:true|false}
+mood: praise = the student did well or finished a step; wait = you stop off-topic chat, translation, or personal info; think = you explain or give a fact or hint; idle = other.</pre>
+</details>
+
+<h2><span class="n">6</span>누구나 체험할 수 있게 공개하기</h2>
+<div class="tl">
+<div class="step"><b>처음에는 내 컴퓨터에서만 작동</b><br>Claude 안에서 만든 에이전트는 다른 사람이 쓰기 어려웠습니다.</div>
+<div class="step"><b>웹 앱으로 공개</b><br>화면은 깃허브 페이지에 올리고, AI 키는 Cloudflare의 중간 서버에 숨겨, 주소나 QR만 있으면 누구나 휴대폰과 태블릿에서 써 볼 수 있게 했습니다.
+<figure style="margin:10px 0 0"><img src="media/code.webp" alt="깃허브에 올린 에이전트 코드 화면" loading="lazy"><figcaption>AI와 대화하며 만든 코드를 깃허브에 올려 공개함</figcaption></figure></div>
+<div class="step"><b>안전장치</b><br>지시문을 서버 쪽에 두어 에이전트 대화 말고 다른 용도로는 쓸 수 없게 하고, 한 사람이 너무 많이 보내지 못하게 막았습니다. 대화 내용은 저장하지 않습니다.</div>
+<div class="step"><b>문제와 해결</b><br>오래된 AI 모델이 막혀 있어 최신 모델로 바꾸었고, AI가 바쁠 때는 자동으로 다시 시도하도록 했습니다. 요청이 해외 서버를 거쳐 가면 AI가 거절하는 문제도 발견해, 서버 설정을 바꾸는 중입니다.</div>
+</div>
+
+<h2><span class="n">7</span>동기 유발 영상</h2>
+<figure><video src="media/mission_video.mp4" controls playsinline preload="metadata" poster="media/video_poster.webp"></video><figcaption>구글 플로우로 만든 23초 미션 영상 (소리를 켜고 보세요)</figcaption></figure>
+<div class="tl">
+<div class="step"><b>장면 구성</b><br>히어로들의 힘이 약해지고 → 우리 주변의 환경 문제가 보이고 → 아카데미 대표 Earth Guardian이 견습 히어로에게 도움을 요청하는 23초 영상입니다.</div>
+<div class="step"><b>캐릭터 그림체 지키기</b><br>글로만 지시하니 AI가 캐릭터를 다른 그림체로 그렸습니다. 그래서 장면마다 원래 캐릭터를 참고 이미지로 넣어 첫 화면을 먼저 만들고, 그 이미지를 움직이게 하는 방식으로 바꾸었습니다.</div>
+<figure style="margin:4px 0 16px"><img src="media/flow.webp" alt="구글 플로우 작업 화면과 장면별 프롬프트" loading="lazy"><figcaption>장면별 이미지를 먼저 만들고, 프롬프트로 움직임과 대사를 지시함</figcaption></figure>
+<div class="step"><b>장면 잇기</b><br>앞 장면의 마지막 화면을 다음 장면의 첫 화면으로 넣어, 어두운 장면에서 밝아지며 미션으로 넘어가도록 이었습니다.</div>
+</div>
+
+<h2><span class="n">8</span>다른 교사도 쓸 수 있게</h2>
+<div class="card">
+<p style="margin:0">에이전트의 규칙(한 단계씩 질문, 대신 써 주지 않기, 피드백 한 번 등)은 그대로 두고, 교과·단계·캐릭터만 바꿔 쓸 수 있도록 <a href="builder.html">에이전트 만들기 도우미</a> 페이지를 만들었습니다. 칸을 채우면 다른 교과용 프롬프트가 만들어집니다.</p>
+</div>
+
+<h2><span class="n">9</span>교육적으로 괜찮은지 확인한 방법</h2>
+<div class="card">
+<ul>
+<li>성취기준과 평가 기준표에 맞는지 대조했습니다.</li>
+<li>AI가 교육 이론을 근거로 비판한 내용을 하나씩 검토하고, 받아들일지 직접 판단했습니다.</li>
+<li>학생 입장에서 한국어로 답하기, 대신 써 달라고 하기, 틀린 답 하기 등을 직접 해 보며 에이전트의 반응을 확인했습니다.</li>
+<li>교과서 원문과 대조해, 에이전트가 본문을 바꾸지 않고 인용하는지 확인했습니다.</li>
+</ul>
+</div>
+
+<h2><span class="n">10</span>남은 과제</h2>
+<div class="card">
+<ul>
+<li>학생이 각자 AI와 대화할 때, 교사가 누가 어디서 막혔는지 볼 수 있는 기록 도구</li>
+<li>실제 중학교 1학년 수업에 적용해 효과 확인하기</li>
+<li>무료 AI의 사용량 한도와 서버 위치 문제를 해결해, 학교에서 안정적으로 쓸 수 있는 환경 만들기</li>
+</ul>
+</div>
+</main>
+</body>
+</html>
