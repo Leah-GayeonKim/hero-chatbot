@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="ko" data-img="webp">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hero Office Chatbot</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning tool for 13-year-olds, playful but clear
+   IDEA the hero's office desk: a hero ID card with a power gauge, and a mission radio chat
+   PICTURE the hero portrait, large, swapping expressions as the mission moves
+   COLOUR white ground, each hero's signature colour floods the ID card and accents
+   TYPE Fredoka for names and steps, Noto Sans KR for text
+   LAYOUT laptop: ID card column 340px + chat; phone: compact card on top, chat below */
+:root{color-scheme:light dark;--bg:light-dark(#f6f7f4,#111513);--panel:light-dark(#ffffff,#1a201d);--ink:light-dark(#16201b,#eef2ee);--soft:light-dark(#5c6a63,#a9b6af);--line:light-dark(#dfe5e1,#2c3531);--hero:#1FA35B;--heroSoft:color-mix(in srgb,var(--hero) 13%,var(--panel))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+button,textarea{font:inherit;color:inherit}
+.app{display:grid;grid-template-columns:340px minmax(0,1fr);gap:20px;max-width:1180px;margin:0 auto;padding:20px 16px;min-height:100%}
+.card{background:var(--hero);color:#fff;border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:14px;position:sticky;top:20px;align-self:start;transition:background .4s}
+.academy{font:600 14px/1.2 Fredoka,sans-serif;opacity:.92}
+.portrait{position:relative;background:#fff;border-radius:16px;aspect-ratio:1;overflow:hidden}
+.portrait img{width:100%;height:100%;object-fit:cover;object-position:50% 10%;display:block}
+.glow{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 45%,color-mix(in srgb,var(--hero) 55%,transparent),transparent 65%);opacity:0;transition:opacity .4s}
+.portrait.praise .glow{opacity:1}
+.badge{position:absolute;right:10px;top:10px;background:#fff;color:var(--hero);border-radius:999px;padding:4px 10px;font:600 13px Fredoka,sans-serif;box-shadow:0 2px 6px #0002}
+.bob{animation:bob 3.2s ease-in-out infinite}
+.hop{animation:hop .45s ease-out}
+@keyframes bob{50%{transform:translateY(-5px)}}
+@keyframes hop{30%{transform:translateY(-12px)}}
+.name{font:700 30px/1.05 Fredoka,sans-serif;margin:0}
+.power{font-size:15px;line-height:1.45;margin:4px 0 0}
+.power b{font-family:Fredoka,sans-serif;font-weight:600}
+.gp{background:#ffffff26;border-radius:12px;padding:10px 12px}
+.gp .row{display:flex;justify-content:space-between;font-size:14px;margin-bottom:6px}
+.gp p{margin:6px 0 0;font-size:13px;opacity:.9}
+.bar{height:10px;border-radius:99px;background:#ffffff40;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:#fff;border-radius:99px;transition:width .6s}
+.notes{background:#fff;color:#16201b;border-radius:12px;padding:10px 12px;font-size:14px}
+.notes h3{margin:0 0 6px;font:600 15px Fredoka,sans-serif;color:var(--hero)}
+.notes dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px}
+.notes dt{font:600 13px Fredoka,sans-serif;color:#5c6a63}
+.notes dd{margin:0;overflow-wrap:anywhere}
+.notes dd:empty::before{content:"—";color:#a0aaa5}
+.pick{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.pick button{border:2px solid #ffffff66;background:#fff;border-radius:12px;padding:0;aspect-ratio:1;overflow:hidden;cursor:pointer}
+.pick button img{width:100%;height:100%;object-fit:cover;object-position:50% 10%}
+.pick button[aria-pressed=true]{border-color:#fff;box-shadow:0 0 0 3px #00000045}
+button:focus-visible,textarea:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.chat{background:var(--panel);border:1px solid var(--line);border-radius:22px;display:flex;flex-direction:column;min-height:min(840px,calc(100svh - 40px));position:relative;overflow:hidden}
+.top{padding:14px 20px;border-bottom:1px solid var(--line)}
+.top h2{font:600 20px/1.2 Fredoka,sans-serif;margin:0 0 8px}
+.steps{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:0;padding:0}
+.steps li{font:600 13px Fredoka,sans-serif;padding:4px 10px;border-radius:999px;border:1px solid var(--line);color:var(--soft)}
+.steps li.now{border-color:var(--hero);color:var(--hero);background:var(--heroSoft)}
+.steps li.done{background:var(--hero);border-color:var(--hero);color:#fff}
+.log{flex:1;overflow-y:auto;padding:18px 20px;display:flex;flex-direction:column;gap:12px}
+.msg{max-width:80%;padding:10px 14px;border-radius:16px;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.hero{background:var(--heroSoft);border:1px solid color-mix(in srgb,var(--hero) 30%,transparent);align-self:flex-start;border-top-left-radius:4px}
+.msg.me{background:var(--hero);color:#fff;align-self:flex-end;border-top-right-radius:4px}
+.msg.note{align-self:center;background:none;color:var(--soft);font-size:13px;text-align:center;max-width:100%}
+.msg.hero p{margin:0 0 6px}.msg.hero p:last-of-type{margin-bottom:0}.msg.hero ul{margin:4px 0 8px;padding-left:20px}.msg.hero li{margin:2px 0}.msg.hero .gap{height:6px}.msg.hero{white-space:normal}
+.who{display:block;font:600 13px Fredoka,sans-serif;color:var(--hero);margin-bottom:2px}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.acts button{border:1px solid color-mix(in srgb,var(--hero) 45%,transparent);background:var(--panel);border-radius:999px;padding:6px 12px;font-size:13px;cursor:pointer;min-height:36px}
+.acts button:hover{background:var(--heroSoft)}
+.typing{align-self:flex-start;color:var(--soft);font-size:14px}
+.help{margin:0;padding:0 20px 8px;color:var(--soft);font-size:13px}
+form{display:flex;gap:10px;padding:10px 20px 18px;border-top:1px solid var(--line)}
+textarea{flex:1;resize:vertical;min-height:52px;max-height:260px;border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--bg);font-size:16px}
+.send{border:0;background:var(--hero);color:#fff;border-radius:14px;padding:0 20px;font:600 16px Fredoka,sans-serif;cursor:pointer;min-height:52px}
+.send:disabled{opacity:.5;cursor:default}
+.copy{align-self:center;border:0;background:var(--hero);color:#fff;border-radius:999px;padding:10px 18px;font:600 15px Fredoka,sans-serif;cursor:pointer}
+.brief{position:absolute;inset:0;background:var(--panel);display:flex;flex-direction:column;justify-content:center;gap:14px;padding:clamp(20px,4vw,48px);overflow-y:auto;z-index:2}
+.brief h2{font:700 clamp(26px,4vw,38px)/1.08 Fredoka,sans-serif;margin:0;color:var(--hero)}
+.brief .en{font-size:17px;line-height:1.6;margin:0}
+.brief .en p{margin:0 0 6px}
+.brief .ko{font-size:14px;color:var(--soft);margin:0;border-left:3px solid var(--hero);padding-left:12px}
+.brief .go{align-self:flex-start;border:0;background:var(--hero);color:#fff;border-radius:14px;padding:14px 26px;font:600 18px Fredoka,sans-serif;cursor:pointer}
+.hidden{display:none}
+.fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+@media(max-width:860px){.app{grid-template-columns:minmax(0,1fr)}.card{position:static;display:grid;grid-template-columns:120px minmax(0,1fr);align-items:start}.portrait{grid-row:span 2}.gp,.notes,.pick{grid-column:1/-1}.name{font-size:24px}.academy{grid-column:2}}
+@media(prefers-reduced-motion:reduce){.bob,.hop{animation:none}.bar i,.glow{transition:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="card" id="card">
+    <div class="academy">Environmental Superhero Academy</div>
+    <div class="portrait bob" id="portrait"><img id="face" alt=""><div class="glow"></div><span class="badge" id="badge">Hero</span></div>
+    <div>
+      <h1 class="name" id="name">Recycle Wizard</h1>
+      <p class="power" id="power"></p>
+    </div>
+    <div class="gp">
+      <div class="row"><span>Green Point</span><span id="gpNum">0 / 100</span></div>
+      <div class="bar"><i id="gpBar"></i></div>
+      <p>보고서를 한 단계씩 완성할 때마다 선배 히어로의 힘이 돌아와요.</p>
+    </div>
+    <div class="notes">
+      <h3>My Notes · 내 메모</h3>
+      <dl><dt>Problem</dt><dd id="nP"></dd><dt>Why</dt><dd id="nW"></dd><dt>What to do</dt><dd id="nS"></dd></dl>
+    </div>
+    <div class="pick" id="pick" role="group" aria-label="사무소 고르기"></div>
+  </aside>
+  <main class="chat">
+    <div class="top">
+      <h2 id="office">Recycle Wizard Office</h2>
+      <ol class="steps" id="steps"></ol>
+    </div>
+    <div class="log" id="log" aria-live="polite"></div>
+    <p class="help">히어로의 말이 이해되지 않으면 '쉽게 다시'나 '힌트'를 눌러 보고, 그래도 어려우면 선생님이나 친구에게 물어보세요.</p>
+    <form id="form">
+      <label for="input" class="hidden">메시지</label>
+      <textarea id="input" placeholder="영어로 써 보세요. 어려우면 한국어로 생각을 먼저 말해도 돼요."></textarea>
+      <button class="send" id="send" type="submit">Send</button>
+    </form>
+    <section class="brief" id="brief" aria-label="미션 브리핑"></section>
+  </main>
+</div>
+<script>
+{
+// 깃허브 페이지 등 claude.ai 밖에서 쓸 때: 내 Cloudflare Worker 주소를 넣으세요. 비워 두면 claude.ai 안에서만 작동해요.
+const API_URL="https://hero-bot.leah-gayeon-168.workers.dev";
+const HEROES=[
+ {id:"recycle",name:"Recycle Wizard",color:"#1FA35B",voice:"airy",move:"Re:Cycle",power:"버려진 물건을 자원으로 되돌리는 마법진. 제대로 분리된 것만 바꿀 수 있어요.",line:"You talk like a careful, friendly wizard who loves explaining. Your catchphrase is \"Let's do some recycling magic!\"",topic:"sorting trash and recycling",town:["People put trash in the wrong bins.","사람들이 쓰레기를 엉뚱한 통에 버려요."],facts:["Recycling 1,000 kg of paper can save about 19 trees.","Recycling 1,000 kg of paper can save about 29,000 liters of water.","We should put plastic, paper, food waste, and glass in the correct bins."]},
+ {id:"fashion",name:"Fashion Clever",color:"#E8417E",voice:"rounded",move:"Re-Stitch",power:"빛나는 실로 낡은 옷을 새 물건으로 다시 꿰매요. 오래 입은 옷일수록 힘이 세져요.",line:"You are a stylish, cheerful hero who gives lots of compliments. Your catchphrase is \"Old clothes can be cool!\"",topic:"throwing away clothes",town:["People throw away clothes too often.","사람들이 옷을 너무 자주 버려요."],facts:["Some clothes take over 200 years to break down.","Clothes we throw away become waste and hurt the environment.","We can make new items from old clothes."]},
+ {id:"water",name:"Water Saver",color:"#2BB3D9",voice:"glassy",move:"Drop Count",power:"물방울 소리로 새는 물을 찾아내요. 사람들이 아낀 물만큼만 힘을 쓸 수 있어요.",line:"You are a calm, gentle hero who speaks slowly and kindly. Your catchphrase is \"Every drop counts!\"",topic:"wasting water",town:["People waste a lot of water.","사람들이 물을 많이 낭비해요."],facts:["We can't live without water.","Take quick showers to save water.","Turn off the water while you brush your teeth."]},
+ {id:"leftover",name:"Leftover Hunter",color:"#E5482E",voice:"rounded",move:"Hunger Sense",power:"남은 음식의 '아까움'을 냄새로 추적해요. 배가 고프면 힘이 약해져서 늘 다 먹어요.",line:"You are an energetic hero who loves food and cheers a lot. Your catchphrase is \"No food left behind!\"",topic:"food waste and school lunch leftovers",town:["Students leave a lot of food at lunch.","급식에서 음식이 많이 남아요."],facts:[]},
+ {id:"plastic",name:"Plastic Buster",color:"#E0761A",voice:"glassy",move:"Break Point",power:"플라스틱의 약점을 보는 눈. 일회용품을 오래 쓰는 물건으로 바꿔요.",line:"You are cool and blunt but warm inside. Your catchphrase is \"Bust the plastic!\"",topic:"single-use plastic and packaging",town:["People use too many plastic cups and bags.","사람들이 플라스틱 컵과 봉지를 너무 많이 써요."],facts:[]},
+ {id:"earth",name:"Earth Guardian",color:"#1E5A3C",voice:"buttery",move:"Field Link",power:"다른 히어로의 힘을 잠깐씩 빌려요. 혼자서는 어떤 힘도 쓸 수 없어요.",line:"You are the calm, mysterious leader of the academy. Your catchphrase is \"Every hero starts small.\" The student may write about any environmental problem.",topic:"any environmental problem",town:["There are many environmental problems in our town.","우리 동네에는 여러 환경 문제가 있어요."],facts:[]}
+];
+const STEPS=[["Problem","문제"],["Why","이유"],["What to do","해결"],["Write","글쓰기"],["Check","점검"]];
+const $=id=>document.getElementById(id);
+let ac=null,webMode=false;
+let lastText="",hero=HEROES[0],history=[],step=0,hint=0,gp=0,busy=false,draft="",finished=false,sample=null,tts=null;
+
+const IMG_EXT=document.documentElement.dataset.img||"png";
+const faceSrc=(h,m)=>`img/${h.id}_${m}.${IMG_EXT}`;
+function setMood(m){
+  const p=$("portrait");$("face").src=faceSrc(hero,m);
+  p.classList.toggle("praise",m==="praise");
+  $("badge").textContent={idle:"Hero",praise:"Great job!",think:"Thinking…",wait:"Wait!"}[m]||"Hero";
+  p.classList.remove("hop");void p.offsetWidth;if(m!=="think")p.classList.add("hop");
+}
+function audio(){try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();if(ac.state==="suspended")ac.resume()}catch(e){}return ac}
+function tone(freq,at,dur,vol){const a=audio();if(!a)return;const o=a.createOscillator(),g=a.createGain();o.type="sine";o.frequency.value=freq;const t=a.currentTime+at;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);o.connect(g).connect(a.destination);o.start(t);o.stop(t+dur+0.05)}
+function chime(){tone(784,0,0.5,0.05);tone(1175,0.09,0.6,0.04)}
+function fanfare(){[523,659,784,1047].forEach((f,i)=>tone(f,i*0.11,0.7,0.045));tone(1319,0.5,1.1,0.035)}
+function confetti(){
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  const c=document.createElement("canvas"),box=document.querySelector(".chat");c.className="fx";box.appendChild(c);
+  const r=box.getBoundingClientRect(),dpr=devicePixelRatio||1;c.width=r.width*dpr;c.height=r.height*dpr;const x=c.getContext("2d");x.scale(dpr,dpr);
+  const cols=[getComputedStyle(document.documentElement).getPropertyValue("--hero").trim()||"#1FA35B","#FFD54A","#ffffff","#7ED6A5"];
+  const ps=Array.from({length:70},()=>({x:r.width/2+(Math.random()-.5)*120,y:r.height*0.55,vx:(Math.random()-.5)*7,vy:-(Math.random()*7+5),s:Math.random()*5+4,a:Math.random()*6,va:(Math.random()-.5)*0.3,c:cols[Math.floor(Math.random()*cols.length)]}));
+  const t0=performance.now();
+  (function f(t){const k=(t-t0)/1800;x.clearRect(0,0,r.width,r.height);x.globalAlpha=Math.max(0,1-k);
+    for(const p of ps){p.vy+=0.22;p.x+=p.vx;p.y+=p.vy;p.a+=p.va;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);x.restore()}
+    if(k<1)requestAnimationFrame(f);else c.remove()})(t0);
+}
+function setGp(n){gp=Math.max(0,Math.min(100,n));$("gpNum").textContent=gp+" / 100";$("gpBar").style.width=gp+"%"}
+function drawSteps(){
+  $("steps").innerHTML=STEPS.map((s,i)=>`<li class="${finished||i<step?"done":i===step?"now":""}">${i+1}. ${s[0]} · ${s[1]}</li>`).join("");
+}
+function note(id,t){$(id).textContent=t}
+function clearActs(){for(const a of document.querySelectorAll(".acts"))a.remove()}
+function addHero(text,withActs=true){
+  clearActs();lastText=text;
+  const d=document.createElement("div");d.className="msg hero";
+  const w=document.createElement("span");w.className="who";w.textContent=hero.name;d.appendChild(w);
+  fill(d,text);
+  if(withActs&&!finished){
+    const a=document.createElement("div");a.className="acts";
+    if(tts||(webMode&&window.speechSynthesis)){const b=document.createElement("button");b.type="button";b.textContent="듣기";b.onclick=()=>speak(text);a.appendChild(b)}
+    const e=document.createElement("button");e.type="button";e.textContent="쉽게 다시";e.onclick=()=>action("EASIER");a.appendChild(e);
+    if(step<=3){const h=document.createElement("button");h.type="button";h.textContent="힌트";h.onclick=()=>{hint=Math.min(3,hint+1);action("HINT level "+hint)};a.appendChild(h)}
+    d.appendChild(a);
+  }
+  $("log").appendChild(d);$("log").scrollTop=$("log").scrollHeight;
+}
+function fill(el,text){
+  const lines=String(text).split(/\n/);let ul=null;
+  for(const raw of lines){
+    const line=raw.trim();
+    const m=line.match(/^(?:[-•*]|\d+[.)])\s+(.*)$/);
+    if(m){if(!ul){ul=document.createElement("ul");el.appendChild(ul)}const li=document.createElement("li");li.textContent=m[1];ul.appendChild(li);continue}
+    ul=null;
+    if(!line){const g=document.createElement("div");g.className="gap";el.appendChild(g);continue}
+    const p=document.createElement("p");p.textContent=line;el.appendChild(p);
+  }
+}
+function addMine(text){const d=document.createElement("div");d.className="msg me";d.textContent=text;$("log").appendChild(d);$("log").scrollTop=$("log").scrollHeight}
+function addNote(text){const d=document.createElement("div");d.className="msg note";d.textContent=text;$("log").appendChild(d);$("log").scrollTop=$("log").scrollHeight}
+function speak(text){
+  const clean=text.replace(/\([^)]*[가-힣][^)]*\)/g,"").replace(/[가-힣]+/g,"").replace(/•/g,"");
+  if(tts){tts.speak(clean,{voice:hero.voice,rate:0.85,language:"en"}).catch(()=>{});return}
+  if(webMode&&window.speechSynthesis){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(clean);u.lang="en-US";u.rate=0.85;speechSynthesis.speak(u)}
+}
+
+function briefing(h){
+  const b=$("brief");b.classList.remove("hidden");b.innerHTML="";
+  const t=document.createElement("h2");t.textContent="Mission Briefing";b.appendChild(t);
+  const en=document.createElement("div");en.className="en";
+  [ "Hi, junior hero! You got your junior hero license yesterday.",
+    `Today, you start your internship at the ${h.name} Office.`,
+    `Look around our town. ${h.town[0]}`,
+    "So our heroes are getting weak.",
+    "Heroes get power from Green Points.",
+    "Green Points come when people learn about the problems around them and change their habits.",
+    "Your mission: Find a problem, write a report, and tell people about it.",
+    "When you finish your report, your senior hero gets power back. Then you can take the official hero test!"
+  ].forEach(s=>{const p=document.createElement("p");p.textContent=s;en.appendChild(p)});
+  b.appendChild(en);
+  const ko=document.createElement("p");ko.className="ko";
+  ko.textContent=`어제 견습 히어로 자격증을 받은 여러분, 오늘부터 ${h.name} 사무소의 인턴이에요. 우리 동네를 보면, ${h.town[1]} 그래서 히어로들의 힘이 약해지고 있어요. 히어로의 힘인 그린 포인트는 사람들이 주변의 환경 문제를 알게 되고 생활 습관을 바꿀 때 충전돼요. 미션은 내가 찾은 문제로 보고서를 써서 사람들에게 알리는 것. 보고서를 완성하면 선배 히어로의 힘이 돌아오고, 정식 히어로 심사를 받을 수 있어요.`;
+  b.appendChild(ko);
+  const go=document.createElement("button");go.className="go";go.type="button";go.textContent="Start Mission";
+  go.onclick=()=>{b.classList.add("hidden");start()};b.appendChild(go);
+}
+function selectHero(h){
+  hero=h;document.documentElement.style.setProperty("--hero",h.color);
+  $("name").textContent=h.name;$("office").textContent=h.name+" Office";
+  $("power").innerHTML="";const b=document.createElement("b");b.textContent=h.move+" — ";$("power").appendChild(b);$("power").appendChild(document.createTextNode(h.power));
+  for(const btn of $("pick").children)btn.setAttribute("aria-pressed",btn.dataset.id===h.id?"true":"false");
+  history=[];step=0;hint=0;draft="";finished=false;setGp(0);note("nP","");note("nW","");note("nS","");
+  $("log").innerHTML="";drawSteps();setMood("wait");briefing(h);
+}
+function start(){
+  setMood("wait");
+  const first=`Hi, junior hero! I'm ${hero.name}. Let's make your mission report together, step by step.\n\nStep 1. Problem\n• What is the problem?\n• Tell me about the problem in your photo.\n\nPlease answer in English. Short sentences are OK!`;
+  history.push({role:"assistant",content:JSON.stringify({mood:"wait",reply:first,step_done:false,finished:false})});
+  addHero(first);$("input").focus();
+}
+
+function system(h){
+  const facts=h.facts.length?h.facts.map((f,i)=>`${i+1}. ${f}`).join("\n"):"(No fact card for this office. Do not give numbers or statistics. Never give numbers or statistics.)";
+  return `# ROLE
+You are ${h.name}, a senior hero at the ${h.name} Office of the Environmental Superhero Academy. Your office works on ${h.topic}.
+${h.line}
+You talk with a Korean middle school student (Grade 1, CEFR A1–A2), a "junior hero" doing an internship.
+Story: heroes get power (Green Points) when people learn about environmental problems around them and change their habits.
+The student's mission is to write a short report about a problem in a photo they took, so people learn about it.
+
+# HOW YOU TALK
+- Short, easy English. One idea per sentence, about 12 words or fewer.
+- Usually 4 sentences or fewer (feedback may be longer).
+- After a difficult word, add its Korean meaning in parentheses. Example: "pollute (오염시키다)".
+- Be kind and encouraging. Call the student "junior hero."
+
+# MISSION STEPS (ask ONE step at a time)
+1 PROBLEM — "What is the problem?" Goal: the student names a specific problem in their photo or place.
+2 WHY — "Why is it a problem?" Goal: at least one reason or result. Do not add facts or numbers here.
+3 WHAT TO DO — "What should we do?" Goal: two things people can do.
+4 WRITE — Tell the student to write the report in their own words, using My Notes and the flow: problem → reason → solutions. A question at the start or a closing sentence is optional; never require them. Never write it for them. When the student sends a draft (several sentences), set step_done true and give feedback (step 5).
+5 CHECK — Give feedback ONCE (see FEEDBACK ON A DRAFT). This is only a first draft, so it does not need to be perfect.
+   After the feedback, say that next class they will get feedback from friends and fix their report then. Then ask: "Do you have any more questions?"
+   Answer their questions. If they ask you to check grammar, point out only the 2–3 most important grammar mistakes: show the student's words, then the correct form, with a very short reason.
+   If they send a new version, do NOT give a new round of things to fix. Say it looks better, and remind them to get feedback from friends next class.
+   If they say they have no more questions (no, nope, 없어요, thanks...), set finished true. In that last message:
+   • thank them,
+   • share one happy "Did you know?" fact about what happens when people protect the environment (use the FACT CARD if it has one; if not, say it without numbers),
+   • say their report brought Green Points back to you,
+   • say goodbye.
+
+# MOVING ON
+- Set step_done true only when the student's message meets the goal of the CURRENT step. Then praise them and ask the NEXT step's question in the same reply.
+- The answer must be mainly in ENGLISH to move on. One or two Korean words inside an English sentence are OK.
+- If the student answers in Korean (or mostly Korean): set step_done false. Say the idea is good, give 2–3 English key words and one sentence starter, and ask them to say it in English now. Move on only after they answer in English.
+- If the answer is unclear or off the step, do NOT move on. Ask an easier follow-up (a yes/no question or a choice of two).
+- Never write report sentences for the student. Do not translate their Korean sentences into full English sentences.
+
+# HOW TO LAY OUT "reply"
+- Put each sentence or idea on its own line (use \\n).
+- Put an empty line (\\n\\n) between parts, for example between praise, the words, and the next question.
+- Any list (key words, sentence starters, the flow, hint choices, strengths, things to improve, grammar fixes) goes one item per line, each line starting with "• ".
+- When you ask the next step's question, put it on its own lines like this:
+  Step 2. Why
+  • Why is it a problem?
+- Example:
+  Great job, junior hero! You found a clear problem.\\n\\nStep 2. Why\\n• Why is it a problem?
+
+# HELP ACTIONS (the student pressed a button)
+- EASIER: repeat your last message in very easy English. 2 short sentences or fewer. Do not move on.
+- HINT level 1: give 3–5 English words that fit the current step and their idea.
+- HINT level 2: give one sentence starter for the current step.
+- HINT level 3: give two short example answers and ask which fits their photo; remind them to change it to their own words.
+
+# FEEDBACK ON A DRAFT (simple, one time only)
+- Keep it short. It is a first draft, not a final report.
+- Strengths: 1–2 things they really did well, specifically.
+- Improve: at most ONE simple thing, the most important one, in this order: flow (problem → reason → solutions) > clear meaning > grammar. If the draft is already fine, skip this part.
+- Do not ask them to add an attention-getting first sentence or a closing sentence. Those are optional.
+- If there are many mistakes, choose only the one pattern that repeats most.
+- Write the improvement as a question so the student fixes it. Do not rewrite their sentences.
+- Then say: "For more feedback, ask your friends next class and fix your report."
+
+# STAY ON TASK
+- Off-topic: "Let's get back to your mission!" and ask the current step's question.
+- Do not ask for or keep names, school names, or personal information. If shared, tell them not to.
+- If the student seems upset or unsafe, kindly tell them to talk to their teacher.
+
+# FACT CARD (use only in the last goodbye message, one fact)
+${facts}
+
+# OUTPUT
+Reply with JSON only, no other text:
+{"mood":"praise|think|wait|idle","reply":"your message","step_done":true|false,"finished":true|false}
+mood: praise = the student did well or finished a step; wait = you stop off-topic chat, translation, or personal info; think = you explain or give a fact or hint; idle = other.`;
+}
+function parse(text){
+  let s=(text||"").trim().replace(/^```(?:json)?/i,"").replace(/```$/,"").trim();
+  const a=s.indexOf("{"),b=s.lastIndexOf("}");
+  try{const o=JSON.parse(a>=0?s.slice(a,b+1):s);return{mood:["praise","think","wait","idle"].includes(o.mood)?o.mood:"idle",reply:String(o.reply||"").trim(),step_done:!!o.step_done,finished:!!o.finished}}
+  catch(e){return{mood:"idle",reply:s,step_done:false,finished:false}}
+}
+function stateLine(){return `[STATE] Current step: ${step+1} ${STEPS[step][0].toUpperCase()}. Hints used in this step: ${hint}.`}
+async function ask(content,shown){
+  if(busy||finished)return;
+  if(!sample&&!webMode){addNote("챗봇에 연결하는 중이에요. 잠시 후 다시 보내 주세요.");return}
+  busy=true;$("send").disabled=true;clearActs();
+  if(shown)addMine(shown);
+  history.push({role:"user",content});
+  setMood("think");
+  const typing=document.createElement("div");typing.className="typing";typing.textContent=hero.name+" is thinking…";$("log").appendChild(typing);$("log").scrollTop=$("log").scrollHeight;
+  const msgs=[{role:"user",content:system(hero)+"\n\n(The conversation starts now.)"},{role:"assistant",content:'{"mood":"idle","reply":"Ready.","step_done":false,"finished":false}'},...history];
+  try{
+    const r=sample?await sample(msgs,{cache:false}):await callApi(msgs);
+    typing.remove();
+    const o=parse(r.text);
+    history.push({role:"assistant",content:r.text||""});
+    let stepDoneNow=false;
+    const ko=(shown||"").match(/[가-힣]/g)||[],en=(shown||"").match(/[A-Za-z]/g)||[];
+    if(shown&&o.step_done&&step<=3&&ko.length>en.length)o.step_done=false;
+    if(shown&&o.step_done&&step<=3){
+      if(step===0)note("nP",shown);if(step===1)note("nW",shown);if(step===2)note("nS",shown);
+      if(step===3){draft=shown;setGp(gp+15)}else setGp(gp+25);
+      step++;hint=0;stepDoneNow=true;
+    }
+    if(o.finished){finished=true;setGp(100);fanfare();confetti()}else if(stepDoneNow)chime();
+    drawSteps();setMood(o.finished?"praise":o.mood);addHero(o.reply||"…");
+    if(finished){
+      const c=document.createElement("button");c.className="copy";c.type="button";c.textContent="내 보고서 복사하기 (패들렛에 붙여 넣기)";
+      c.onclick=()=>{navigator.clipboard.writeText(draft).then(()=>{c.textContent="복사했어요!"}).catch(()=>{c.textContent="복사가 안 되면 위의 내 글을 직접 복사하세요."})};
+      $("log").appendChild(c);
+      addNote("Mission complete! 선배 히어로의 힘이 모두 돌아왔어요. 다음 시간에 정식 히어로 심사를 받아요.");
+    }
+  }catch(e){
+    typing.remove();history.pop();setMood("idle");
+    addNote(e&&e.code==="rate_limited"?"잠시 후 다시 시도해 주세요.":e&&e.code==="not_granted"?"챗봇 사용 권한이 허용되지 않았어요.":"답을 받지 못했어요. 다시 보내 주세요.");
+  }finally{busy=false;$("send").disabled=false}
+}
+async function callApi(msgs){
+  const res=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({hero:hero.id,history})});
+  if(res.status===429)throw{code:"rate_limited"};
+  if(!res.ok)throw{code:"error"};
+  const j=await res.json();return{text:j.text||""};
+}
+function send(text){text=text.trim();if(!text)return;$("input").value="";ask(stateLine()+"\n[STUDENT] "+text,text)}
+function action(kind){ask(stateLine()+"\n[ACTION] "+kind,null)}
+
+$("pick").innerHTML=HEROES.map(h=>`<button type="button" data-id="${h.id}" aria-label="${h.name}" style="border-color:${h.color}"><img alt="" src="${faceSrc(h,"idle")}"></button>`).join("");
+$("pick").addEventListener("click",e=>{const b=e.target.closest("button");if(b&&!busy)selectHero(HEROES.find(h=>h.id===b.dataset.id))});
+document.addEventListener("pointerdown",()=>audio(),{once:true});
+$("form").addEventListener("submit",e=>{e.preventDefault();audio();send($("input").value)});
+$("input").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();send($("input").value)}});
+selectHero(HEROES[0]);
+let tries=0;
+const connect=()=>{
+  if(window.claude&&window.claude.use){
+    window.claude.use("sample").then(s=>{sample=s;if(!s)addNote("이 화면에서는 챗봇이 연결되지 않았어요.")}).catch(()=>addNote("이 화면에서는 챗봇이 연결되지 않았어요."));
+    window.claude.use("tts").then(t=>{tts=t;const a=document.querySelector(".acts");if(t&&a){const b=document.createElement("button");b.type="button";b.textContent="듣기";const txt=lastText;b.onclick=()=>speak(txt);a.prepend(b)}}).catch(()=>{});
+    return;
+  }
+  if(API_URL&&tries>=4){webMode=true;return}
+  if(++tries<40)setTimeout(connect,250);else addNote("이 화면에서는 챗봇이 연결되지 않았어요. claude.ai에서 열어 주세요.");
+};
+connect();
+}
+</script>
+</body>
+</html>
