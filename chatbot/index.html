@@ -84,6 +84,20 @@ textarea{flex:1;resize:vertical;min-height:52px;max-height:260px;border:1px soli
 .brief .en p{margin:0 0 6px}
 .brief .ko{font-size:14px;color:var(--soft);margin:0;border-left:3px solid var(--hero);padding-left:12px}
 .brief .go{align-self:flex-start;border:0;background:var(--hero);color:#fff;border-radius:14px;padding:14px 26px;font:600 18px Fredoka,sans-serif;cursor:pointer}
+.tools{display:flex;gap:6px;align-items:center}
+.readbtn{font:inherit;font-size:12.5px;background:var(--heroSoft);border:1px solid var(--hero);color:inherit;border-radius:999px;padding:4px 10px;cursor:pointer;white-space:nowrap}
+.readbtn[aria-expanded=true]{background:var(--hero);color:#fff}
+.reading{position:absolute;left:12px;right:12px;z-index:2;background:var(--panel);border:2px solid var(--hero);border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.22);padding:14px 16px 16px;max-height:min(50%,400px);overflow-y:auto;animation:rdIn .2s ease-out}
+.reading .rhead{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.reading .rhead img{width:40px;height:40px;border-radius:50%;object-fit:cover;border:2px solid #E8417E;background:#fff}
+.reading .rhead b{font:600 17px Fredoka,sans-serif;flex:1}
+.reading .rhead small{display:block;font:12px "Noto Sans KR",sans-serif;color:var(--soft)}
+.reading .x{border:0;background:none;color:inherit;font-size:22px;line-height:1;width:36px;height:36px;border-radius:50%;cursor:pointer}
+.reading .x:hover{background:var(--line)}
+.reading p{margin:0 0 4px;font-size:16px;line-height:1.65}
+@media(max-width:600px){.reading{padding:10px 12px 12px;left:8px;right:8px}.reading p{font-size:14.5px;line-height:1.5}.reading .rhead small{display:none}.reading .rhead img{width:32px;height:32px}}
+@keyframes rdIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.reading{animation:none}}
 .hidden{display:none}
 .fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
 @media(max-width:860px){.app{grid-template-columns:minmax(0,1fr)}.card{position:static;display:grid;grid-template-columns:120px minmax(0,1fr);align-items:start}.portrait{grid-row:span 2}.gp,.notes,.pick{grid-column:1/-1}.name{font-size:24px}.academy{grid-column:2}}
@@ -112,8 +126,13 @@ textarea{flex:1;resize:vertical;min-height:52px;max-height:260px;border:1px soli
   </aside>
   <main class="chat">
     <div class="top">
-      <div class="toprow"><h2 id="office">Recycle Wizard Office</h2><button type="button" class="restart" id="restart">처음부터 다시</button></div>
+      <div class="toprow"><h2 id="office">Recycle Wizard Office</h2><span class="tools"><button type="button" class="readbtn" id="readbtn" aria-expanded="false" aria-controls="reading">📖 본문</button><button type="button" class="restart" id="restart">처음부터 다시</button></span></div>
       <ol class="steps" id="steps"></ol>
+    </div>
+    <div class="reading hidden" id="reading" role="dialog" aria-label="교과서 본문">
+      <div class="rhead"><img id="readImg" alt=""><b>Fashion Clever<small>교과서 본문 중 Fashion Clever 부분이에요. 몸풀기 질문의 답이 여기 있어요.</small></b><button type="button" class="x" id="readX" aria-label="본문 닫기">✕</button></div>
+      <p>I'm Fashion Clever.</p>
+      <p>People throw away clothes too often. They become waste and hurt the environment. Did you know that some clothes take over 200 years to break down? Don't buy too many clothes. Wear your clothes for a long time. You can also create new items from your old clothes! Let's make old clothes useful.</p>
     </div>
     <div class="log" id="log" aria-live="polite"></div>
     <p class="help">히어로의 말이 이해되지 않으면 '쉽게 다시'나 '힌트'를 눌러 보고, 그래도 어려우면 선생님이나 친구에게 물어보세요. <span style="opacity:.7">· © 2026 영어교육과 김가연</span></p>
@@ -232,7 +251,7 @@ function selectHero(h){
   $("power").innerHTML="";const b=document.createElement("b");b.textContent=h.move+" — ";$("power").appendChild(b);$("power").appendChild(document.createTextNode(h.power));
   for(const btn of $("pick").children)btn.setAttribute("aria-pressed",btn.dataset.id===h.id?"true":"false");
   history=[];step=0;hint=0;draft="";finished=false;warm=true;setGp(0);note("nP","");note("nW","");note("nS","");
-  $("log").innerHTML="";drawSteps();setMood("wait");briefing(h);
+  $("log").innerHTML="";drawSteps();setMood("wait");showReading(false);briefing(h);
 }
 const WARM_Q={
   problem:"In Fashion Clever's story, what do people do with their clothes?",
@@ -245,7 +264,7 @@ function start(){
   const story=hero.id==="fashion"?"Let's warm up with my story from the reading!":"Let's warm up with Fashion Clever's story from the reading!";
   const first=`Hi, junior hero! I'm ${hero.name}.\n${story}\n\nWarm-up\n• ${WARM_Q[wPart]}\n\nPlease answer in English. Short answers are OK!`;
   history.push({role:"assistant",content:JSON.stringify({mood:"wait",reply:first,step_done:false,finished:false})});
-  addHero(first);$("input").focus();
+  addHero(first);showReading(true);$("input").focus();
 }
 
 function system(h){
@@ -371,7 +390,7 @@ async function ask(content,shown,again){
     const ko=(shown||"").match(/[가-힣]/g)||[],en=(shown||"").match(/[A-Za-z]/g)||[];
     if(shown&&o.step_done&&(warm||step<=3)&&ko.length>en.length)o.step_done=false;
     if(warm){
-      if(shown&&o.step_done){warm=false;hint=0;setGp(10);stepDoneNow=true}
+      if(shown&&o.step_done){warm=false;hint=0;setGp(10);stepDoneNow=true;showReading(false)}
       o.finished=false;
     }else if(shown&&o.step_done&&step<=3){
       if(step===0)note("nP",shown);if(step===1)note("nW",shown);if(step===2)note("nS",shown);
@@ -411,6 +430,11 @@ function action(kind){ask(stateLine()+"\n[ACTION] "+kind,null)}
 $("pick").innerHTML=HEROES.map(h=>`<button type="button" data-id="${h.id}" aria-label="${h.name}" style="border-color:${h.color}"><img alt="" src="${faceSrc(h,"idle")}"></button>`).join("");
 $("pick").addEventListener("click",e=>{const b=e.target.closest("button");if(b&&!busy)selectHero(HEROES.find(h=>h.id===b.dataset.id))});
 document.addEventListener("pointerdown",()=>audio(),{once:true});
+function showReading(on){const r=$("reading");if(on){r.style.bottom=$("form").offsetHeight+document.querySelector(".chat .help").offsetHeight+8+"px";$("readImg").src=faceSrc(HEROES.find(h=>h.id==="fashion"),"idle")}r.classList.toggle("hidden",!on);$("log").style.paddingBottom=on?r.offsetHeight+16+"px":"";$("readbtn").setAttribute("aria-expanded",on?"true":"false");}
+$("readbtn").onclick=()=>showReading($("reading").classList.contains("hidden"));
+$("readX").onclick=()=>showReading(false);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("reading").classList.contains("hidden"))showReading(false)});
+addEventListener("resize",()=>{if(!$("reading").classList.contains("hidden"))showReading(true)});
 {const rb=$("restart");let armed=0;rb.onclick=()=>{
   if(busy)return;
   if(!armed){armed=1;rb.classList.add("warn");rb.textContent="한 번 더 누르면 처음부터";setTimeout(()=>{armed=0;rb.classList.remove("warn");rb.textContent="처음부터 다시"},3000);return}
