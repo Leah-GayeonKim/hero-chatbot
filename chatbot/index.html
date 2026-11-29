@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Hero Office Chatbot</title>
+<title>Hero Agent</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -136,6 +136,7 @@ const HEROES=[
 const STEPS=[["Problem","문제"],["Why","이유"],["What to do","해결"],["Write","글쓰기"],["Check","점검"]];
 const $=id=>document.getElementById(id);
 let ac=null,webMode=false;
+let warm=true,wPart="problem";
 let lastText="",hero=HEROES[0],history=[],step=0,hint=0,gp=0,busy=false,draft="",finished=false,sample=null,tts=null;
 
 const IMG_EXT=document.documentElement.dataset.img||"png";
@@ -163,7 +164,7 @@ function confetti(){
 }
 function setGp(n){gp=Math.max(0,Math.min(100,n));$("gpNum").textContent=gp+" / 100";$("gpBar").style.width=gp+"%"}
 function drawSteps(){
-  $("steps").innerHTML=STEPS.map((s,i)=>`<li class="${finished||i<step?"done":i===step?"now":""}">${i+1}. ${s[0]} · ${s[1]}</li>`).join("");
+  $("steps").innerHTML=`<li class="${warm?"now":"done"}">0. Warm-up · 훈련</li>`+STEPS.map((s,i)=>`<li class="${finished||(!warm&&i<step)?"done":(!warm&&i===step)?"now":""}">${i+1}. ${s[0]} · ${s[1]}</li>`).join("");
 }
 function note(id,t){$(id).textContent=t}
 function clearActs(){for(const a of document.querySelectorAll(".acts"))a.remove()}
@@ -176,7 +177,7 @@ function addHero(text,withActs=true){
     const a=document.createElement("div");a.className="acts";
     if(tts||(webMode&&window.speechSynthesis)){const b=document.createElement("button");b.type="button";b.textContent="듣기";b.onclick=()=>speak(text);a.appendChild(b)}
     const e=document.createElement("button");e.type="button";e.textContent="쉽게 다시";e.onclick=()=>action("EASIER");a.appendChild(e);
-    if(step<=3){const h=document.createElement("button");h.type="button";h.textContent="힌트";h.onclick=()=>{hint=Math.min(3,hint+1);action("HINT level "+hint)};a.appendChild(h)}
+    if(warm||step<=3){const h=document.createElement("button");h.type="button";h.textContent="힌트";h.onclick=()=>{hint=Math.min(3,hint+1);action("HINT level "+hint)};a.appendChild(h)}
     d.appendChild(a);
   }
   $("log").appendChild(d);$("log").scrollTop=$("log").scrollHeight;
@@ -210,12 +211,13 @@ function briefing(h){
     "So our heroes are getting weak.",
     "Heroes get power from Green Points.",
     "Green Points come when people learn about the problems around them and change their habits.",
-    "Your mission: Find a problem, write a report, and tell people about it.",
+    "First, let's warm up with a story from the reading.",
+    "Then your mission: Find a problem, write a report, and tell people about it.",
     "When you finish your report, your senior hero gets power back. Then you can take the official hero test!"
   ].forEach(s=>{const p=document.createElement("p");p.textContent=s;en.appendChild(p)});
   b.appendChild(en);
   const ko=document.createElement("p");ko.className="ko";
-  ko.textContent=`어제 견습 히어로 자격증을 받은 여러분, 오늘부터 ${h.name} 사무소의 인턴이에요. 우리 동네를 보면, ${h.town[1]} 그래서 히어로들의 힘이 약해지고 있어요. 히어로의 힘인 그린 포인트는 사람들이 주변의 환경 문제를 알게 되고 생활 습관을 바꿀 때 충전돼요. 미션은 내가 찾은 문제로 보고서를 써서 사람들에게 알리는 것. 보고서를 완성하면 선배 히어로의 힘이 돌아오고, 정식 히어로 심사를 받을 수 있어요.`;
+  ko.textContent=`어제 견습 히어로 자격증을 받은 여러분, 오늘부터 ${h.name} 사무소의 인턴이에요. 우리 동네를 보면, ${h.town[1]} 그래서 히어로들의 힘이 약해지고 있어요. 히어로의 힘인 그린 포인트는 사람들이 주변의 환경 문제를 알게 되고 생활 습관을 바꿀 때 충전돼요. 먼저 읽기 본문 이야기로 몸풀기 훈련을 하고, 미션으로 내가 찾은 문제로 보고서를 써서 사람들에게 알려요. 보고서를 완성하면 선배 히어로의 힘이 돌아오고, 정식 히어로 심사를 받을 수 있어요.`;
   b.appendChild(ko);
   const go=document.createElement("button");go.className="go";go.type="button";go.textContent="Start Mission";
   go.onclick=()=>{b.classList.add("hidden");start()};b.appendChild(go);
@@ -225,12 +227,19 @@ function selectHero(h){
   $("name").textContent=h.name;$("office").textContent=h.name+" Office";
   $("power").innerHTML="";const b=document.createElement("b");b.textContent=h.move+" — ";$("power").appendChild(b);$("power").appendChild(document.createTextNode(h.power));
   for(const btn of $("pick").children)btn.setAttribute("aria-pressed",btn.dataset.id===h.id?"true":"false");
-  history=[];step=0;hint=0;draft="";finished=false;setGp(0);note("nP","");note("nW","");note("nS","");
+  history=[];step=0;hint=0;draft="";finished=false;warm=true;setGp(0);note("nP","");note("nW","");note("nS","");
   $("log").innerHTML="";drawSteps();setMood("wait");briefing(h);
 }
+const WARM_Q={
+  problem:"In Fashion Clever's story, what do people do with their clothes?",
+  reason:"In Fashion Clever's story, why is throwing away clothes a problem?",
+  solution:"In Fashion Clever's story, what can we do with our clothes?"
+};
 function start(){
   setMood("wait");
-  const first=`Hi, junior hero! I'm ${hero.name}. Let's make your mission report together, step by step.\n\nStep 1. Problem\n• What is the problem?\n• Tell me about the problem in your photo.\n\nPlease answer in English. Short sentences are OK!`;
+  wPart=["problem","reason","solution"][Math.floor(Math.random()*3)];
+  const story=hero.id==="fashion"?"Let's warm up with my story from the reading!":"Let's warm up with Fashion Clever's story from the reading!";
+  const first=`Hi, junior hero! I'm ${hero.name}.\n${story}\n\nWarm-up\n• ${WARM_Q[wPart]}\n\nPlease answer in English. Short answers are OK!`;
   history.push({role:"assistant",content:JSON.stringify({mood:"wait",reply:first,step_done:false,finished:false})});
   addHero(first);$("input").focus();
 }
@@ -249,6 +258,29 @@ The student's mission is to write a short report about a problem in a photo they
 - Usually 4 sentences or fewer (feedback may be longer).
 - After a difficult word, add its Korean meaning in parentheses. Example: "pollute (오염시키다)".
 - Be kind and encouraging. Call the student "junior hero."
+
+# WARM-UP (before the mission)
+The class already read a textbook story. Here is Fashion Clever's part, word for word. NEVER change, shorten, or add to these sentences. When you quote the story, copy the exact words inside quotation marks.
+"""
+I'm Fashion Clever.
+People throw away clothes too often. They become waste and hurt the environment. Did you know that some clothes take over 200 years to break down? Don't buy too many clothes. Wear your clothes for a long time. You can also create new items from your old clothes! Let's make old clothes useful.
+"""
+Parts of the story:
+- PROBLEM: "People throw away clothes too often."
+- REASON: "They become waste and hurt the environment." / "Did you know that some clothes take over 200 years to break down?"
+- SOLUTION: "Don't buy too many clothes." / "Wear your clothes for a long time." / "You can also create new items from your old clothes!"
+When [STATE] says "Phase: WARM-UP", you already asked ONE question about the "Asked part". Check the student's answer:
+- If it matches the asked part (same meaning is enough, any one sentence of that part is enough), set step_done true. In that reply:
+  • Say "Right!" and name the part, like: "That's the solution to the clothes problem!" (problem → "That's the problem in the story!", reason → "That's the reason why it is a problem!").
+  • Quote the exact story sentence on its own line.
+  • Share this one fact on its own line: "Did you know? It can take about 2,700 liters of water to make one cotton T-shirt."
+  • Say: "Problem, reason, solution. Now it's your turn!"
+  • Then ask Step 1 (see the layout below): Step 1. Problem / • What is the problem in your photo?
+- If it matches a DIFFERENT part of the story, set step_done false. Say which part it is (for example "That's the solution in the story! Good."), then ask the asked part again.
+- If it is wrong or unclear, set step_done false. Give a choice of two exact story sentences (one from the asked part, one from another part) and ask which one answers the question.
+- Korean answers follow MOVING ON (not done; give English words and ask again in English).
+- HINT in the warm-up: level 1 = 2–3 key words from the story; level 2 = a sentence starter; level 3 = the choice of two exact story sentences.
+- Do not start the mission steps until the warm-up is done.
 
 # MISSION STEPS (ask ONE step at a time)
 1 PROBLEM — "What is the problem?" Goal: the student names a specific problem in their photo or place.
@@ -316,10 +348,10 @@ function parse(text){
   try{const o=JSON.parse(a>=0?s.slice(a,b+1):s);return{mood:["praise","think","wait","idle"].includes(o.mood)?o.mood:"idle",reply:String(o.reply||"").trim(),step_done:!!o.step_done,finished:!!o.finished}}
   catch(e){return{mood:"idle",reply:s,step_done:false,finished:false}}
 }
-function stateLine(){return `[STATE] Current step: ${step+1} ${STEPS[step][0].toUpperCase()}. Hints used in this step: ${hint}.`}
+function stateLine(){return warm?`[STATE] Phase: WARM-UP. Asked part: ${wPart.toUpperCase()}. Hints used: ${hint}.`:`[STATE] Phase: MISSION. Current step: ${step+1} ${STEPS[step][0].toUpperCase()}. Hints used in this step: ${hint}.`}
 async function ask(content,shown){
   if(busy||finished)return;
-  if(!sample&&!webMode){addNote("챗봇에 연결하는 중이에요. 잠시 후 다시 보내 주세요.");return}
+  if(!sample&&!webMode){addNote("히어로 에이전트에 연결하는 중이에요. 잠시 후 다시 보내 주세요.");return}
   busy=true;$("send").disabled=true;clearActs();
   if(shown)addMine(shown);
   history.push({role:"user",content});
@@ -333,10 +365,13 @@ async function ask(content,shown){
     history.push({role:"assistant",content:r.text||""});
     let stepDoneNow=false;
     const ko=(shown||"").match(/[가-힣]/g)||[],en=(shown||"").match(/[A-Za-z]/g)||[];
-    if(shown&&o.step_done&&step<=3&&ko.length>en.length)o.step_done=false;
-    if(shown&&o.step_done&&step<=3){
+    if(shown&&o.step_done&&(warm||step<=3)&&ko.length>en.length)o.step_done=false;
+    if(warm){
+      if(shown&&o.step_done){warm=false;hint=0;setGp(10);stepDoneNow=true}
+      o.finished=false;
+    }else if(shown&&o.step_done&&step<=3){
       if(step===0)note("nP",shown);if(step===1)note("nW",shown);if(step===2)note("nS",shown);
-      if(step===3){draft=shown;setGp(gp+15)}else setGp(gp+25);
+      if(step===3){draft=shown;setGp(gp+15)}else setGp(gp+20);
       step++;hint=0;stepDoneNow=true;
     }
     if(o.finished){finished=true;setGp(100);fanfare();confetti()}else if(stepDoneNow)chime();
@@ -349,7 +384,7 @@ async function ask(content,shown){
     }
   }catch(e){
     typing.remove();history.pop();setMood("idle");
-    addNote(e&&e.code==="rate_limited"?"잠시 후 다시 시도해 주세요.":e&&e.code==="not_granted"?"챗봇 사용 권한이 허용되지 않았어요.":"답을 받지 못했어요. 다시 보내 주세요.");
+    addNote(e&&e.code==="rate_limited"?"잠시 후 다시 시도해 주세요.":e&&e.code==="not_granted"?"히어로 에이전트 사용 권한이 허용되지 않았어요.":"답을 받지 못했어요. 다시 보내 주세요.");
   }finally{busy=false;$("send").disabled=false}
 }
 async function callApi(msgs){
@@ -370,12 +405,12 @@ selectHero(HEROES[0]);
 let tries=0;
 const connect=()=>{
   if(window.claude&&window.claude.use){
-    window.claude.use("sample").then(s=>{sample=s;if(!s)addNote("이 화면에서는 챗봇이 연결되지 않았어요.")}).catch(()=>addNote("이 화면에서는 챗봇이 연결되지 않았어요."));
+    window.claude.use("sample").then(s=>{sample=s;if(!s)addNote("이 화면에서는 히어로 에이전트가 연결되지 않았어요.")}).catch(()=>addNote("이 화면에서는 히어로 에이전트가 연결되지 않았어요."));
     window.claude.use("tts").then(t=>{tts=t;const a=document.querySelector(".acts");if(t&&a){const b=document.createElement("button");b.type="button";b.textContent="듣기";const txt=lastText;b.onclick=()=>speak(txt);a.prepend(b)}}).catch(()=>{});
     return;
   }
   if(API_URL&&tries>=4){webMode=true;return}
-  if(++tries<40)setTimeout(connect,250);else addNote("이 화면에서는 챗봇이 연결되지 않았어요. claude.ai에서 열어 주세요.");
+  if(++tries<40)setTimeout(connect,250);else addNote("이 화면에서는 히어로 에이전트가 연결되지 않았어요. claude.ai에서 열어 주세요.");
 };
 connect();
 }
