@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>참고 자료 · 히어로 에이전트</title>
+<style>
+:root{color-scheme:light;--g:#1E5A3C;--g2:#E3EEE7;--ink:#17211c;--soft:#5c6a63;--line:#dfe5e1}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f4;color:var(--ink);font:16px/1.7 "Noto Sans KR",system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:36px 18px 40px}
+a{color:var(--g)} a.back{text-decoration:none;font-size:14px}
+h1{font-size:clamp(26px,5vw,34px);margin:10px 0 6px}
+.lead{color:var(--soft);margin:0 0 24px}
+h2{font-size:21px;color:var(--g);margin:34px 0 10px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:6px 18px;margin:10px 0}
+.ref{padding:12px 0;border-bottom:1px solid var(--line)}
+.ref:last-child{border-bottom:none}
+.ref .t{font-weight:700}
+.ref .m{color:var(--soft);font-size:14.5px}
+.ref .u{font-size:14px;margin-top:2px}
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tools div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:14.5px}
+.tools b{color:var(--g)}
+@media(max-width:640px){.tools{grid-template-columns:1fr}}
+footer.cr{max-width:860px;margin:0 auto;padding:18px 18px 34px;color:#6b7a72;font-size:12.5px;line-height:1.6;border-top:1px solid #dfe5e1}
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="./">← 첫 화면으로</a>
+<h1>참고 자료</h1>
+<p class="lead">수업 설계와 히어로 에이전트 개발에 참고한 도서, 교육과정, 자료, 도구입니다.</p>
+
+<h2>도서</h2>
+<div class="card">
+<div class="ref"><div class="t">두 번 실패하지 않는 AI 수업: AI를 먼저 써 본 교사들이 알려 주는 교과별 AI 활용법</div><div class="m">이동진, 안성준, 이동근, 박의현, 조래정 · 우리학교 · 2026</div></div>
+<div class="ref"><div class="t">현직 영어 쌤들의 바로 통하는 영어 수업 루틴 찐 실전 ChatGPT: 생성형 AI(에듀테크) 영어 수업 활용하기!</div><div class="m">권수정, 장은정, 이민화, 강미나, 유지민 · 광문각출판미디어 · 2026</div></div>
+<div class="ref"><div class="t">요즘 교사를 위한 AI 수업 활용 가이드 with 2022 개정 교육과정</div><div class="m">박진환, 공지훈, 서원진 · 한빛미디어 · 2025</div></div>
+<div class="ref"><div class="t">모든 학습자를 위한 포용적 AI 교육: 정책, 설계, 그리고 학습지원</div><div class="m">안지훈, 도재우, 한정민, 이수빈 · 박영스토리 · 2026</div></div>
+<div class="ref"><div class="t">2026 AI 교육 트렌드: 7인의 교육 전문가가 전하는 생생한 현장 인사이트 리포트</div><div class="m">박소이, 유영걸, 오유나, 김영준, 김정환 외 2명 · 길벗 · 2025</div></div>
+<div class="ref"><div class="t">예비교사를 위한 AI 디지털 교육 가이드</div><div class="m">박선주 외 · 홍릉 · 2024</div></div>
+</div>
+
+<h2>교육과정 · 교재 · 이론</h2>
+<div class="card">
+<div class="ref"><div class="t">2022 개정 교육과정 영어과 교육과정</div><div class="m">교육부 고시 제2022-33호 · 성취기준 [9영02-05], [9영02-06], [9영02-09], [9영02-10]</div></div>
+<div class="ref"><div class="t">중학교 영어 1, Lesson 7 "Save Earth, Save Us"</div><div class="m">김기택 외 · NE능률 · 읽기 본문(Fashion Clever 부분)을 몸풀기 훈련에 원문 그대로 인용</div></div>
+<div class="ref"><div class="t">Process Writing</div><div class="m">White, R., &amp; Arndt, V. · Longman · 1991 · 과정 중심 쓰기 모형</div></div>
+</div>
+
+<h2>에이전트에 넣은 사실 자료</h2>
+<div class="card">
+<div class="ref"><div class="t">면 티셔츠 한 장을 만드는 데 드는 물(약 2,700L, 추정치)</div><div class="m">European Commission, Climate Action Newsroom · 2023</div><div class="u"><a href="https://ec.europa.eu/newsroom/clima/items/809173/" target="_blank" rel="noopener">ec.europa.eu/newsroom/clima/items/809173</a></div></div>
+</div>
+
+<h2>사용한 도구</h2>
+<div class="tools">
+<div><b>Claude</b> (Anthropic)<br>수업 설계 피드백, 에이전트 개발</div>
+<div><b>Gemini · Gemini API</b> (Google)<br>캐릭터 이미지, 에이전트의 대화</div>
+<div><b>ChatGPT</b> (OpenAI)<br>캐릭터 이미지, 포스터 배경</div>
+<div><b>구글 플로우 (Veo)</b> (Google)<br>동기 유발 영상</div>
+<div><b>GitHub Pages · Cloudflare Workers</b><br>웹 앱 공개와 AI 연결</div>
+<div><b>Brisk Teaching · 패들렛 · 멘티미터 · 퀴즈앤</b><br>수업 활동(피드백, 공유, 아이디어 모으기, 복습)</div>
+</div>
+</main>
+<footer class="cr">© 2026 영어교육과 김가연. 페이지의 글과 구성은 제작자의 저작물입니다. 캐릭터 이미지와 영상은 생성형 AI(Gemini, ChatGPT, 구글 플로우)로 만들었습니다.</footer>
+</body>
+</html>
