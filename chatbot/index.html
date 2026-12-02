@@ -101,13 +101,38 @@ textarea{flex:1;resize:vertical;min-height:52px;max-height:260px;border:1px soli
 .hidden{display:none}
 .fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
 @media(max-width:860px){.app{grid-template-columns:minmax(0,1fr)}.card{position:static;display:grid;grid-template-columns:120px minmax(0,1fr);align-items:start}.portrait{grid-row:span 2}.gp,.notes,.pick{grid-column:1/-1}.name{font-size:24px}.academy{grid-column:2}}
+.academy{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.homelink{flex:none;color:#fff;text-decoration:none;font:500 12.5px "Noto Sans KR",sans-serif;border:1px solid #ffffffa0;border-radius:999px;padding:3px 10px;opacity:1}
+.homelink:hover{background:#ffffff26}
+.homelink:focus-visible{outline:3px solid #fff;outline-offset:2px}
+@media(min-width:861px){
+body{font-size:15px}
+.app{height:100vh;height:100svh;min-height:0;grid-template-columns:290px minmax(0,1fr);gap:14px;padding:12px 14px}
+.card{position:static;align-self:stretch;max-height:100%;overflow-y:auto;padding:14px;gap:10px;scrollbar-width:thin}
+.portrait{aspect-ratio:auto;height:clamp(120px,30vh,262px);flex:none}
+.name{font-size:25px}.power{font-size:14px}
+.gp{padding:8px 10px}.gp p{font-size:12.5px}
+.notes{padding:8px 10px;font-size:13.5px}.notes h3{font-size:14px}
+.pick button{flex:none}
+.chat{min-height:0;height:100%}
+.top{padding:10px 16px}.top h2{font-size:18px;margin-bottom:6px}
+.steps li{font-size:12.5px;padding:3px 9px}
+.log{padding:14px 16px;gap:10px}
+.msg{padding:9px 13px}
+.help{padding:0 16px 6px;font-size:12px}
+form{padding:8px 16px 12px}
+textarea{min-height:46px;font-size:15px;padding:10px 12px}
+.send{min-height:46px}
+.brief .en{font-size:16px}
+.reading p{font-size:15px;line-height:1.6}
+}
 @media(prefers-reduced-motion:reduce){.bob,.hop{animation:none}.bar i,.glow{transition:none}}
 </style>
 </head>
 <body>
 <div class="app">
   <aside class="card" id="card">
-    <div class="academy">Environmental Superhero Academy</div>
+    <div class="academy"><span>Environmental Superhero Academy</span><a class="homelink" href="../" aria-label="사이트 첫 화면으로 돌아가기">⌂ 첫 화면</a></div>
     <div class="portrait bob" id="portrait"><img id="face" alt=""><div class="glow"></div><span class="badge" id="badge">Hero</span></div>
     <div>
       <h1 class="name" id="name">Recycle Wizard</h1>
@@ -454,6 +479,15 @@ const connect=()=>{
 };
 connect();
 }
+</script>
+<script>
+(function(){
+  const a=new Audio("sound/hero_intro.mp3");a.volume=.6;a.preload="auto";
+  let done=false;const ev=["pointerdown","keydown","touchstart"];
+  const off=()=>ev.forEach(t=>removeEventListener(t,play,true));
+  function play(){if(done)return;a.play().then(()=>{done=true;off()}).catch(()=>{})}
+  ev.forEach(t=>addEventListener(t,play,true));play();
+})();
 </script>
 </body>
 </html>
