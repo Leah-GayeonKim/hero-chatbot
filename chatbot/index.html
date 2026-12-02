@@ -155,7 +155,7 @@ textarea{min-height:46px;font-size:15px;padding:10px 12px}
       <ol class="steps" id="steps"></ol>
     </div>
     <div class="reading hidden" id="reading" role="dialog" aria-label="교과서 본문">
-      <div class="rhead"><img id="readImg" alt=""><b>Fashion Clever<small>교과서 본문 중 Fashion Clever 부분이에요. 몸풀기 질문의 답이 여기 있어요.</small></b><button type="button" class="x" id="readX" aria-label="본문 닫기">✕</button></div>
+      <div class="rhead"><img id="readImg" alt=""><b>Fashion Clever<small>교과서 본문 중 Fashion Clever 부분이에요. 웜업 질문의 답이 여기 있어요.</small></b><button type="button" class="x" id="readX" aria-label="본문 닫기">✕</button></div>
       <p>I'm Fashion Clever.</p>
       <p>People throw away clothes too often. They become waste and hurt the environment. Did you know that some clothes take over 200 years to break down? Don't buy too many clothes. Wear your clothes for a long time. You can also create new items from your old clothes! Let's make old clothes useful.</p>
     </div>
@@ -265,7 +265,7 @@ function briefing(h){
   ].forEach(s=>{const p=document.createElement("p");p.textContent=s;en.appendChild(p)});
   b.appendChild(en);
   const ko=document.createElement("p");ko.className="ko";
-  ko.textContent=`어제 견습 히어로 자격증을 받은 여러분, 오늘부터 ${h.name} 사무소의 인턴이에요. 우리 동네를 보면, ${h.town[1]} 그래서 히어로들의 힘이 약해지고 있어요. 히어로의 힘인 그린 포인트는 사람들이 주변의 환경 문제를 알게 되고 생활 습관을 바꿀 때 충전돼요. 먼저 읽기 본문 이야기로 몸풀기 훈련을 하고, 미션으로 내가 찾은 문제로 보고서를 써서 사람들에게 알려요. 보고서를 완성하면 선배 히어로의 힘이 돌아오고, 정식 히어로 심사를 받을 수 있어요.`;
+  ko.textContent=`어제 견습 히어로 자격증을 받은 여러분, 오늘부터 ${h.name} 사무소의 인턴이에요. 우리 동네를 보면, ${h.town[1]} 그래서 히어로들의 힘이 약해지고 있어요. 히어로의 힘인 그린 포인트는 사람들이 주변의 환경 문제를 알게 되고 생활 습관을 바꿀 때 충전돼요. 먼저 읽기 본문 이야기로 웜업을 하고, 미션으로 내가 찾은 문제로 보고서를 써서 사람들에게 알려요. 보고서를 완성하면 선배 히어로의 힘이 돌아오고, 정식 히어로 심사를 받을 수 있어요.`;
   b.appendChild(ko);
   const go=document.createElement("button");go.className="go";go.type="button";go.textContent="Start Mission";
   go.onclick=()=>{b.classList.add("hidden");start()};b.appendChild(go);

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>설계 의도 · 히어로 에이전트</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--g:#1E5A3C;--g1:#1FA35B;--g2:#E3EEE7;--ink:#17211c;--soft:#5c6a63;--line:#dfe5e1;--acc:#D96C1E}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f4;color:var(--ink);font:16px/1.75 "Noto Sans KR",system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:36px 18px 70px}
+a{color:var(--g)}
+a.back{text-decoration:none;font-size:14px}
+h1{font-size:clamp(26px,5vw,34px);margin:10px 0 6px;line-height:1.3}
+.lead{color:var(--soft);margin:0 0 26px}
+h2{font-size:22px;margin:44px 0 12px;color:var(--g);display:flex;gap:10px;align-items:center}
+h2 .n{background:var(--g);color:#fff;border-radius:999px;width:30px;height:30px;display:inline-grid;place-items:center;font-size:15px;flex:none}
+p{margin:0 0 12px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:12px 0}
+.goals{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+.goal{border-radius:14px;padding:16px 18px;background:#fff;border:1px solid var(--line)}
+.goal small{display:block;font:600 13px Fredoka,"Noto Sans KR",sans-serif;color:var(--g1);margin-bottom:4px;letter-spacing:.02em}
+.goal.big{background:var(--g);color:#fff;border-color:var(--g)}
+.goal.big small{color:#bfe3cc}
+.quote{border-left:4px solid var(--g1);background:#fff;border-radius:0 12px 12px 0;padding:12px 16px;margin:12px 0;color:var(--ink)}
+.quote .src{display:block;font-size:13px;color:var(--soft);margin-top:4px}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:15px;margin:10px 0}
+th{background:var(--g);color:#fff;text-align:left;padding:9px 12px;font-weight:600}
+td{border-top:1px solid var(--line);padding:10px 12px;vertical-align:top}
+td:first-child{font-weight:600;color:var(--g);width:24%}
+td.who{white-space:nowrap;color:var(--soft);font-size:14px}
+.feat{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.feat .card{margin:0}
+.feat h3{margin:0 0 6px;font-size:17px;display:flex;align-items:center;gap:8px}
+.feat h3 i{font-style:normal;font-size:20px}
+.feat .what{display:inline-block;font-size:13px;background:var(--g2);color:var(--g);border-radius:999px;padding:1px 10px;margin-bottom:8px}
+.key{margin:40px 0 0;background:var(--g);color:#fff;border-radius:18px;padding:26px 24px;text-align:center}
+.key small{display:block;color:#bfe3cc;font-size:13px;margin-bottom:6px}
+.key b{font-size:clamp(19px,3.4vw,24px);line-height:1.5}
+.note{font-size:14px;color:var(--soft)}
+@media(max-width:640px){.goals,.feat{grid-template-columns:1fr}td:first-child{width:32%}}
+footer.cr{max-width:860px;margin:0 auto;padding:18px 18px 34px;color:#6b7a72;font-size:12.5px;line-height:1.6;border-top:1px solid #dfe5e1}
+</style>
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<main>
+<a class="back" href="./">← 첫 화면으로</a>
+<h1>설계 의도</h1>
+<p class="lead">2분 발표에 다 담지 못한, 이 수업과 히어로 에이전트를 이렇게 설계한 이유를 정리했습니다.</p>
+
+<h2><span class="n">1</span>출발점</h2>
+<p>이전 수업 설계에서는 환경 보호라는 단원 주제를 영어 수업에 녹여 내기 어려웠고, 전공의 모의수업에서는 AI를 활용했지만 영어 학습으로 이어지게 하지 못했습니다. AI와 환경은 수업에서 다루기는 쉬워도, 의미 있는 배움(meaningful learning)으로 잇기는 어려운 주제였습니다.</p>
+<div class="goals">
+<div class="goal big"><small>설계의 가장 큰 목표</small>22개정 교육과정이 함께 주목하는 AI와 환경, 이 두 주제를 의미 있는 배움으로 엮기</div>
+<div class="goal"><small>수업 목표</small>학생이 생활 주변의 환경 문제를 직접 영어로 쓰고, 실천 방법까지 제안하기</div>
+</div>
+
+<h2><span class="n">2</span>교육과정과의 연결</h2>
+<p>교육부는 2022 개정 교육과정을 디지털 전환과 기후·생태 변화 같은 시대의 변화에 대응하는 개정이라고 설명합니다. 영어과의 변화로는 다음 두 가지를 들고 있습니다.</p>
+<div class="quote">학생의 삶과 연계된 실생활 중심의 영어 의사소통 능력 고취<br>디지털·AI 교육 환경 고려한 교수·학습·평가 방법 제시<span class="src">교육부, 「2022년 개정 교육과정, 이렇게 바뀝니다! ① 국어, 영어, 사회, 과학」, 대한민국 정책브리핑, 2022.11.18. <a href="https://www.korea.kr/news/policyNewsView.do?newsId=148908450" target="_blank" rel="noopener">원문 보기</a></span></div>
+<p>이 수업은 개정의 두 배경인 디지털(AI)과 기후·생태(환경)를 따로 가르치지 않고, 학생의 삶과 연계된 영어 쓰기 안에서 함께 다루도록 설계했습니다.</p>
+
+<h2><span class="n">3</span>교육적 필요성</h2>
+<div class="card">
+<p><b>AI를 주도적으로 활용하는 학습자</b><br>앞으로의 세상에서는 판단 없이 AI를 믿기보다, AI를 주도적으로 활용해 자기 생각을 영어로 표현하는 학습자를 길러야 합니다. 이런 힘은 학생이 AI보다 먼저 생각하고 직접 써 보는 경험이 쌓일 때 길러집니다. AI가 완성된 글을 바로 내주면, 글은 남아도 학생이 생각하고 쓰는 과정은 남지 않습니다.</p>
+<p><b>삶과 연계된 영어 학습</b><br>환경 역시 학생들이 살면서 계속 마주할 실제 문제입니다. 그래서 그 문제를 영어로 쓰고 해결 방법을 제안해 보는 경험이 곧 삶과 연계된 영어 학습이 됩니다. 이 때문에 글감은 교과서 속 사례가 아니라 학생이 직접 찍은 생활 주변 사진에서 찾게 했습니다.</p>
+<p style="margin:0"><b>왜 AI 에이전트인가</b><br>쓰기 과정에서 학생마다 막히는 곳과 필요한 도움은 다릅니다. 교사 혼자서는 수준이 다른 모든 학생에게 그때그때 스캐폴딩을 제공하기 어렵습니다. 그래서 완성된 문장을 주는 대신, 질문과 힌트로 학생의 쓰기를 한 단계씩 받쳐 주는 스캐폴딩 역할을 에이전트에게 맡겼습니다. 교사는 그동안 교실을 돌며 에이전트가 할 수 없는 도움을 줍니다.</p>
+</div>
+
+<h2><span class="n">4</span>과정 중심 쓰기 안에서 에이전트의 자리</h2>
+<p>에이전트는 과정 중심 쓰기의 계획과 초안 단계를 맡습니다. 고쳐 쓰기는 다음 시간 친구와 교사의 피드백으로 이어집니다.</p>
+<table>
+<tr><th>쓰기 단계</th><th>이 수업에서 하는 일</th><th>누가</th></tr>
+<tr><td>계획: 내용 조직하기</td><td>본문 웜업. 읽기 본문의 문제·이유·해결 중 하나를 물어, 내가 쓸 글의 짜임을 먼저 확인합니다.</td><td class="who">학생 + 에이전트</td></tr>
+<tr><td>계획: 내용 생성하기</td><td>사진에 대해 무엇이 문제인지, 왜 환경에 문제인지, 어떻게 해결할지를 하나씩 답하며 아이디어를 구체화합니다. 답은 '내 메모'에 정리됩니다.</td><td class="who">학생 + 에이전트</td></tr>
+<tr><td>초안 쓰기</td><td>메모를 바탕으로 문제 → 이유 → 해결 흐름의 초안을 씁니다. 에이전트는 대신 써 주지 않습니다.</td><td class="who">학생</td></tr>
+<tr><td>피드백</td><td>에이전트는 짧은 피드백을 한 번만 줍니다. 다음 시간에는 Brisk Teaching으로 친구와 교사의 피드백을 받습니다.</td><td class="who">에이전트 → 친구·교사</td></tr>
+<tr><td>고쳐 쓰기</td><td>받은 피드백으로 자기 글을 점검하고 고쳐 씁니다.</td><td class="who">학생</td></tr>
+</table>
+
+<h2><span class="n">5</span>기능마다 담은 교육적 의도</h2>
+<p>포스터의 표에 정리한 네 기능은 모두 "AI가 무엇을 하고, 무엇을 하지 않게 할지"를 정한 결과입니다.</p>
+<div class="feat">
+<div class="card"><h3><i>🪜</i>스캐폴딩</h3><span class="what">한 번에 질문 하나</span><p style="margin:0">문단을 한 번에 쓰기 어려운 학습자에게, 글의 짜임을 질문 순서로 나눠 줍니다. 질문에 답하다 보면 문제, 이유, 해결이 차례로 모이고, 이 답들이 초안의 뼈대가 됩니다.</p></div>
+<div class="card"><h3><i>🎚️</i>수준별 맞춤 지원</h3><span class="what">힌트 · 쉽게 다시 · 듣기</span><p style="margin:0">영어로 답해야 다음 단계로 넘어갑니다. 한국어로 답하면 단어와 문장 첫머리만 알려 줍니다. 힌트는 단어 → 문장 첫머리 → 예시 두 개 중 고르기 순으로 올라가고, 마지막 단계에서도 고른 예시를 자기 말로 바꾸게 해 학생이 직접 쓰게 합니다.</p></div>
+<div class="card"><h3><i>🦸</i>게이미피케이션</h3><span class="what">세계관 · 그린 포인트</span><p style="margin:0">교과서 읽기의 히어로를 '환경 슈퍼히어로 아카데미' 세계관으로 넓혀, 학생은 견습 히어로가 됩니다. 그린 포인트는 영어로 단계를 마칠 때만 차서, 보상이 쓰기 행동에 붙어 있습니다. 히어로의 표정, 효과음, 축하 효과가 끝까지 쓰고 싶은 마음을 북돋습니다.</p></div>
+<div class="card"><h3><i>🤝</i>피드백 한 번 → 동료 피드백</h3><span class="what">다음 시간과 연결</span><p style="margin:0">AI가 다 고쳐 주면 친구 글을 읽고 의견을 줄 이유도, 자기 글을 다시 볼 이유도 사라집니다. 그래서 에이전트는 잘한 점과 고칠 점 하나만 질문 형태로 짧게 주고, 자세한 피드백과 고쳐 쓰기는 다음 시간 친구와 교사에게 남겨 두었습니다.</p></div>
+</div>
+
+<h2><span class="n">6</span>아쉬운 점과 앞으로</h2>
+<div class="card">
+<p>학생과 AI의 연계에 집중하다 보니, 교사가 학생의 과정을 확인하는 기능에 대한 연구는 하지 못했습니다. 지금은 학생이 어느 단계에서 막혔는지, 힌트를 얼마나 썼는지 교사가 한눈에 볼 수 없습니다.</p>
+<p style="margin:0">앞으로 실제 수업에 적용해 첫 시간 초안과 다음 시간 최종본을 비교하며 효과를 확인하고, 교사용 기록 도구를 더해 학생이 글을 완성하는 과정을 교사도 함께 볼 수 있도록 설계해 나가려 합니다.</p>
+</div>
+
+<div class="key"><small>핵심 메시지</small><b>AI로 글을 완성하는 것이 아니라,<br>학생이 글을 완성하는 과정을 설계한다</b></div>
+</main>
+<footer class="cr">© 2026 영어교육과 김가연. 페이지의 글과 구성은 제작자의 저작물입니다. 캐릭터 이미지와 영상은 생성형 AI(Gemini, ChatGPT, 구글 플로우)로 만들었습니다.</footer>
+<script src="assets/site.js" defer></script>
+</body>
+</html>

@@ -6,44 +6,100 @@
 <title>대신 쓰는 AI에서 함께 쓰는 AI로</title>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--g:#1E5A3C;--ink:#17211c;--soft:#5c6a63;--line:#dfe5e1}
+:root{color-scheme:light;--g:#1E5A3C;--g1:#1FA35B;--ink:#17211c;--soft:#5c6a63;--line:#dfe5e1;--hc:#1FA35B}
 *{box-sizing:border-box}
 body{margin:0;background:#f6f7f4;color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif}
-main{max-width:720px;margin:0 auto;padding:48px 20px 40px}
-.tag{font:600 14px Fredoka,sans-serif;color:var(--g);letter-spacing:.02em}
-h1{font-size:clamp(26px,6vw,38px);line-height:1.25;margin:8px 0 10px}
-.lead{color:var(--soft);margin:0 0 28px}
-.hero{display:flex;gap:16px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:22px}
-.hero img{width:88px;height:88px;border-radius:14px;object-fit:cover;object-position:50% 10%;background:#eef3ef}
-.hero p{margin:0}
-nav{display:grid;gap:12px}
-nav a,nav span{display:block;background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 18px;text-decoration:none;color:inherit}
-nav a:hover{border-color:var(--g)}
-nav b{display:block;font-size:18px}
+.band{position:relative;overflow:hidden;background:linear-gradient(135deg,#1E5A3C 0%,#1FA35B 55%,#2BB3D9 130%);color:#fff}
+.band::after{content:"";position:absolute;inset:auto 0 -1px 0;height:46px;background:#f6f7f4;clip-path:ellipse(70% 100% at 50% 100%)}
+.leaf{position:absolute;bottom:-30px;font-size:22px;opacity:.0;animation:float 11s linear infinite;pointer-events:none}
+@keyframes float{0%{transform:translateY(0) rotate(0);opacity:0}10%{opacity:.75}90%{opacity:.6}100%{transform:translateY(-420px) rotate(220deg);opacity:0}}
+.inner{position:relative;z-index:1;max-width:880px;margin:0 auto;padding:46px 20px 70px;display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:28px;align-items:center}
+.tag{font:600 14px Fredoka,sans-serif;letter-spacing:.03em;opacity:.92}
+h1{font-size:clamp(28px,6vw,42px);line-height:1.22;margin:8px 0 10px}
+.lead{margin:0 0 22px;color:#e2f3e8;font-size:17px}
+.cta{display:inline-flex;align-items:center;gap:12px;background:#fff;color:var(--g);text-decoration:none;border-radius:16px;padding:14px 20px;font-weight:700;font-size:18px;box-shadow:0 8px 24px rgba(0,0,0,.18);animation:glow 2.6s ease-in-out infinite;transition:transform .2s}
+.cta small{display:block;font-weight:400;font-size:13px;color:var(--soft)}
+.cta .ar{font:600 24px Fredoka,sans-serif;transition:transform .2s}
+.cta:hover{transform:translateY(-2px)}.cta:hover .ar{transform:translateX(5px)}
+@keyframes glow{50%{box-shadow:0 8px 34px rgba(255,255,255,.55)}}
+.stage{position:relative;width:230px;justify-self:center}
+.ring{position:relative;width:230px;height:230px;border-radius:28px;background:#fff;box-shadow:0 0 0 6px var(--hc),0 18px 40px rgba(0,0,0,.25);overflow:hidden;transition:box-shadow .6s}
+.ring img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 10%;opacity:0;transform:scale(1.06);transition:opacity .7s,transform 1.2s}
+.ring img.on{opacity:1;transform:none}
+.stage{animation:bob 4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px)}}
+.hname{margin-top:14px;text-align:center;font:600 18px Fredoka,sans-serif}
+.hname small{display:block;font:400 13px "Noto Sans KR",sans-serif;color:#d6efe0}
+.dots{display:flex;justify-content:center;gap:6px;margin-top:8px}
+.dots button{width:9px;height:9px;border-radius:50%;border:0;padding:0;background:#ffffff70;cursor:pointer}
+.dots button[aria-current=true]{background:#fff;transform:scale(1.25)}
+main{max-width:880px;margin:0 auto;padding:6px 20px 40px}
+.about{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px 20px;margin:0 0 22px}
+.about p{margin:0}
+nav{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+nav a{display:flex;gap:14px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 18px;text-decoration:none;color:inherit;transition:transform .25s,box-shadow .25s,border-color .25s}
+nav a:hover{transform:translateY(-4px);border-color:var(--g1);box-shadow:0 12px 26px rgba(30,90,60,.12)}
+nav .ic{flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:22px;background:#E3EEE7;transition:transform .3s}
+nav a:hover .ic{transform:rotate(-8deg) scale(1.08)}
+nav b{display:block;font-size:17px}
 nav small{color:var(--soft)}
-nav a.main{background:var(--g);color:#fff;border-color:var(--g)}
-nav a.main small{color:#d7eadf}
-nav span{opacity:.55}
+nav a.wide{grid-column:1/-1;background:linear-gradient(90deg,#fff,#eef7f1)}
 footer{margin-top:32px;color:var(--soft);font-size:13px}
+@media(max-width:720px){.inner{grid-template-columns:1fr;text-align:left;padding-bottom:60px}.stage{order:-1;width:170px}.ring{width:170px;height:170px;border-radius:22px}nav{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.leaf{display:none}.cta,.stage{animation:none}.ring img{transition:none}}
 </style>
+<link rel="stylesheet" href="assets/site.css">
 </head>
 <body>
+<header class="band">
+  <div id="leaves" aria-hidden="true"></div>
+  <div class="inner">
+    <div>
+      <div class="tag">AI Edu Expo · 중학교 1학년 영어 쓰기</div>
+      <h1>대신 쓰는 AI에서<br>함께 쓰는 AI로</h1>
+      <p class="lead">스캐폴딩 히어로 에이전트와 영어 쓰기 수업</p>
+      <a class="cta" href="chatbot/"><span>히어로 에이전트 체험하기<small>로그인 없이 바로 써 볼 수 있어요</small></span><span class="ar">→</span></a>
+    </div>
+    <div class="stage">
+      <div class="ring" id="ring"></div>
+      <div class="hname" id="hname" aria-live="polite"></div>
+      <div class="dots" id="dots" role="group" aria-label="히어로 고르기"></div>
+    </div>
+  </div>
+</header>
 <main>
-  <div class="tag">AI Edu Expo · 중학교 1학년 영어 쓰기</div>
-  <h1>대신 쓰는 AI에서 함께 쓰는 AI로</h1>
-  <p class="lead">스캐폴딩 히어로 에이전트와 영어 쓰기 수업</p>
-  <div class="hero">
-    <img src="chatbot/img/earth_idle.webp" alt="">
-    <p>학생은 '환경 슈퍼히어로 아카데미'의 견습 히어로가 되어, 우리 동네에서 찾은 환경 문제와 해결 방안을 영어로 씁니다. 히어로 에이전트는 글을 대신 써 주지 않고, 질문으로 학생이 스스로 쓰도록 돕습니다.</p>
+  <div class="about reveal">
+    <p>학생은 '환경 슈퍼히어로 아카데미'의 견습 히어로가 되어, 생활 주변에서 찾은 환경 문제와 해결 방안을 영어로 씁니다. 히어로 에이전트는 글을 대신 써 주지 않고, 질문으로 학생이 스스로 쓰도록 돕습니다.</p>
   </div>
   <nav>
-    <a class="main" href="chatbot/"><b>히어로 에이전트 체험하기</b><small>로그인 없이 바로 써 볼 수 있어요</small></a>
-    <a href="builder.html"><b>에이전트 만들기 도우미</b><small>다른 교과·단원에 맞게 프롬프트를 바꿔 보기</small></a>
-    <a href="materials.html"><b>수업 자료</b><small>단원 설계, 교수·학습 과정안, 활동지, 포스터</small></a>
-    <a href="process.html"><b>개발 과정</b><small>히어로 에이전트와 동기 유발 영상을 만든 과정</small></a>
-    <a href="references.html"><b>참고 자료</b><small>참고한 도서, 교육과정, 사용한 도구</small></a>
+    <a class="wide" href="design.html"><span class="ic">🧭</span><span><b>설계 의도</b><small>왜 AI와 환경인지, 기능마다 담은 교육적 의도</small></span></a>
+    <a href="materials.html"><span class="ic">📚</span><span><b>수업 자료</b><small>단원 설계, 교수·학습 과정안, 활동지, 포스터</small></span></a>
+    <a href="process.html"><span class="ic">🛠️</span><span><b>개발 과정</b><small>히어로 에이전트와 동기 유발 영상을 만든 과정</small></span></a>
+    <a href="builder.html"><span class="ic">🧩</span><span><b>에이전트 만들기 도우미</b><small>다른 교과·단원에 맞게 프롬프트를 바꿔 보기</small></span></a>
+    <a href="references.html"><span class="ic">🔖</span><span><b>참고 자료</b><small>참고한 도서, 교육과정, 사용한 도구</small></span></a>
   </nav>
   <footer>체험용 히어로 에이전트는 대화 내용을 저장하지 않아요. 개인정보는 입력하지 마세요.<br>© 2026 영어교육과 김가연. 페이지의 글과 구성은 제작자의 저작물입니다. 캐릭터 이미지와 영상은 생성형 AI(Gemini, ChatGPT, 구글 플로우)로 만들었습니다.</footer>
 </main>
+<script>
+(function(){
+  var H=[["recycle","Recycle Wizard","#1FA35B","분리배출과 재활용"],["fashion","Fashion Clever","#E8417E","버려지는 옷"],["water","Water Saver","#2BB3D9","물 낭비"],["leftover","Leftover Hunter","#E5482E","급식 잔반"],["plastic","Plastic Buster","#E0761A","일회용 플라스틱"],["earth","Earth Guardian","#1E5A3C","어떤 환경 문제든"]];
+  var ring=document.getElementById("ring"),nm=document.getElementById("hname"),dots=document.getElementById("dots"),i=0,t;
+  H.forEach(function(h,k){
+    var im=new Image();im.src="chatbot/img/"+h[0]+"_idle.webp";im.alt=h[1];if(k)im.loading="lazy";ring.appendChild(im);
+    var b=document.createElement("button");b.type="button";b.setAttribute("aria-label",h[1]);b.onclick=function(){show(k);restart()};dots.appendChild(b);
+  });
+  function show(k){i=k;var ims=ring.children,bs=dots.children;
+    for(var j=0;j<ims.length;j++){ims[j].classList.toggle("on",j===k);bs[j].setAttribute("aria-current",j===k)}
+    document.documentElement.style.setProperty("--hc",H[k][2]);
+    nm.innerHTML=H[k][1]+"<small>"+H[k][3]+" 사무소</small>";}
+  var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function restart(){clearInterval(t);if(!reduce)t=setInterval(function(){show((i+1)%H.length)},2800)}
+  show(0);restart();
+  if(!reduce){var L=document.getElementById("leaves"),e=["🍃","🌿","💧","♻️","🌱"];
+    for(var n=0;n<12;n++){var s=document.createElement("span");s.className="leaf";s.textContent=e[n%e.length];
+      s.style.left=(n*8.3+Math.random()*5)+"%";s.style.animationDelay=(-Math.random()*11)+"s";s.style.animationDuration=(9+Math.random()*6)+"s";s.style.fontSize=(16+Math.random()*12)+"px";L.appendChild(s);}}
+})();
+</script>
+<script src="assets/site.js" defer></script>
 </body>
 </html>

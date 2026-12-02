@@ -1,0 +1,43 @@
+/* Shared motion layer for the hero site: scroll reveals, hover lift, reading progress.
+   Loaded after each page's own styles. Everything turns off under prefers-reduced-motion. */
+body{background:
+  radial-gradient(900px 420px at 110% -10%,#dff2e6 0,transparent 60%),
+  radial-gradient(700px 380px at -20% 30%,#eef6f0 0,transparent 60%),
+  #f6f7f4;background-attachment:fixed}
+
+/* reading progress */
+#readbar{position:fixed;left:0;top:0;height:4px;width:100%;transform-origin:0 50%;transform:scaleX(0);
+  background:linear-gradient(90deg,#1FA35B,#2BB3D9,#E8417E,#E0761A);z-index:50;pointer-events:none}
+
+/* reveal on scroll */
+.rv{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.7,.2,1)}
+.rv.in{opacity:1;transform:none}
+
+/* hover lift on cards and links */
+.card,.goal,.ref,details,figure img,nav a,.tools>div{transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease}
+.card:hover,.goal:hover,.ref:hover,.tools>div:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(30,90,60,.10)}
+figure img:hover{transform:scale(1.01);box-shadow:0 10px 24px rgba(0,0,0,.12)}
+
+/* section numbers pop when they enter */
+h2 .n{transition:transform .5s cubic-bezier(.3,1.6,.5,1)}
+h2.rv:not(.in) .n{transform:scale(.4) rotate(-40deg)}
+
+/* timeline dots pulse once */
+.tl .step.in::before{animation:dot .9s ease-out}
+@keyframes dot{0%{box-shadow:0 0 0 0 rgba(31,163,91,.55)}100%{box-shadow:0 0 0 12px rgba(31,163,91,0)}}
+
+/* back link nudges */
+a.back{display:inline-block;transition:transform .2s}
+a.back:hover{transform:translateX(-4px)}
+
+/* hero thumbnails bob gently */
+.heroes img{transition:transform .3s}
+.heroes img:hover{transform:translateY(-6px) rotate(-3deg)}
+
+@media(prefers-reduced-motion:reduce){
+  .rv{opacity:1;transform:none;transition:none}
+  h2.rv:not(.in) .n{transform:none}
+  .tl .step.in::before{animation:none}
+  .card:hover,.goal:hover,.ref:hover,.tools>div:hover,figure img:hover,.heroes img:hover{transform:none}
+  #readbar{display:none}
+}
